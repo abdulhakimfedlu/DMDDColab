@@ -1,0 +1,1 @@
+PLACEHOLDER CONTRIBUTING. Owner Abdulhakim. Write the Git steps: pull main, make your branch, commit, push, open pull request.
