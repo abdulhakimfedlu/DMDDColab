@@ -1,6 +1,6 @@
 # Data
 
-This folder holds the raw data I used for the project. I did not change any of these files. All the cleaning happens in the notebooks, and the cleaned versions are saved in the `processed` folder.
+This folder holds the raw data we will use for the project. I did not change any of these files. All the cleaning happens in the notebooks, and the cleaned versions are saved in the `processed` folder.
 
 ## Files
 
