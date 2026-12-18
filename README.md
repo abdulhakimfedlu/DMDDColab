@@ -1,1 +1,1 @@
-PLACEHOLDER README. Owner Abdulhakim. Write the project summary, setup steps, results and team at the end.
+this is going to be a be a file explaining our overall project idea and stuff
