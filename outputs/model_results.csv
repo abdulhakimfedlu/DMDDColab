@@ -1,0 +1,5 @@
+,accuracy,precision,recall,f1
+Decision Tree,0.728,0.084,0.378,0.137
+Rule: spike now -> spike next,0.897,0.1,0.1,0.1
+Random guessing,0.718,0.058,0.255,0.094
+Always predict spike,0.057,0.057,1.0,0.108
