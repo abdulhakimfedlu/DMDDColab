@@ -26,37 +26,46 @@ World Food Programme price data from 97 markets. We used this to validate the ac
 **3. WFP Markets Metadata**  
 Market locations and regions, used to add geographic information to the WFP data. Same source as above.
 
-**Note:** The CSV files aren't included in this repo because they're large. Download them from the links above and put them in the `data/` folder before running the notebook.
+**Note:** The CSV files are included in the `data/` folder, so you don't need to download them. The links above show where they came from. See [data/README.md](data/README.md) for details.
 
 ## Project Structure
 
 ```
-├── data/                           # Raw CSV files (download separately)
+├── data/                           # Raw CSV files and processed data
 ├── notebooks/
-│   └── 00_final_combined.ipynb     # Main analysis notebook
+│   ├── 00_final_combined.ipynb     # Main analysis notebook
+│   └── 01 to 07                    # One notebook per project stage
 ├── outputs/
 │   ├── figures/                    # Visualizations
 │   └── *.csv                       # Results tables
 ├── report/                         # Report sections
 ├── docs/                           # Documentation
 ├── .gitignore
+├── CONTRIBUTING.md                 # Git steps for the team
 ├── README.md
 └── requirements.txt
 ```
 
 ## How to Run
 
-**Prerequisites:** Python 3.8+
+**Prerequisites:** Python 3.12 and, if you want the faster setup, [uv](https://docs.astral.sh/uv/)
 
-1. Clone this repository
-2. Download the three CSV files (links above) and place them in the `data/` folder
-3. Set up the environment:
+1. Clone this repository. The CSV files are already in the `data/` folder.
+2. Create the environment and install the packages, using **one** of these options.
+
+   **Option A: uv (faster).** Install uv once with `winget install astral-sh.uv` on Windows, or see the [install guide](https://docs.astral.sh/uv/getting-started/installation/) for other systems. Then run:
+   ```bash
+   uv venv --python 3.12
+   uv pip install -r requirements.txt
+   ```
+
+   **Option B: pip.**
    ```bash
    python -m venv .venv
    source .venv/bin/activate  # On Windows: .venv\Scripts\Activate.ps1
    pip install -r requirements.txt
    ```
-4. Open `notebooks/00_final_combined.ipynb` in Jupyter or VS Code and run all cells
+3. Open `notebooks/00_final_combined.ipynb` in VS Code or Jupyter, choose `.venv` as the kernel, and run all cells
 
 ## What We Did
 
@@ -125,6 +134,7 @@ If we continued this project, we'd:
 - **scikit-learn** for the Decision Tree model
 - **matplotlib** for visualizations
 - **Jupyter** for the notebook environment
+- **uv** (optional) for creating the environment and installing packages
 
 ---
 
