@@ -49,6 +49,8 @@ This produced **8,944 matched market-month observations** with strong agreement 
 
 Correlations between **0.86 and 0.99** confirm that the World Bank RTFP dataset is reliable for modeling.
 
+The 15.1% median gap for **teff** is expected because WFP retail records were filtered to white teff, whereas the RTFP `teff_fao` series tracks mixed teff varieties, which typically trade at lower prices. Overall, correlations between 0.86 and 0.99 confirm strong consistency between both sources.
+
 ---
 
 ## 3.4 Exploratory Data Analysis (EDA)
