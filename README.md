@@ -21,7 +21,7 @@ We used three publicly available datasets:
 Our main dataset with monthly prices for four crops across 130 markets from 2007 to 2026 (31,070 observations). Download from [World Bank Microdata Library](https://microdata.worldbank.org/index.php/catalog/study/ETH_2021_RTFP_v02_M).
 
 **2. WFP Food Prices for Ethiopia**  
-World Food Programme price data from 97 markets. We used this to validate the accuracy of the RTFP dataset. Download from [Humanitarian Data Exchange](https://data.humdata.org/dataset/wfp-food-prices-for-ethiopia).
+World Food Programme price data from 98 markets (after cleaning). We used this to validate the accuracy of the RTFP dataset. Download from [Humanitarian Data Exchange](https://data.humdata.org/dataset/wfp-food-prices-for-ethiopia).
 
 **3. WFP Markets Metadata**  
 Market locations and regions, used to add geographic information to the WFP data. Same source as above.
@@ -70,9 +70,9 @@ Market locations and regions, used to add geographic information to the WFP data
 ## What We Did
 
 ### Data Preparation
-We started with the World Bank RTFP dataset (31,070 rows, 130 markets, 2007-2026). During cleaning, we found a significant data quality issue: 84 wheat markets had impossible price jumps (1,000%+ in one month) caused by the World Bank changing units from "per kg" to "per 100 kg" around 2019. We had to remove these markets entirely. After cleaning, we had 103,248 rows: 129 markets for maize, teff, and sorghum, but only 45 for wheat.
+We started with the World Bank RTFP dataset (31,070 rows, 130 markets, 2007-2026). During cleaning, we found a significant data quality issue: 84 wheat markets had impossible price jumps (the price doubled or halved in one month) caused by the World Bank changing units from "per kg" to "per 100 kg" around 2019. We had to remove these markets entirely. After cleaning, we had 103,248 rows: 129 markets for maize, teff, and sorghum, but only 45 for wheat.
 
-We validated our data by comparing it with the WFP dataset. The correlations were strong (0.85-0.99), confirming the RTFP data is reliable.
+We validated our data by comparing it with the WFP dataset. The correlations were strong (0.86-0.99), confirming the RTFP data is reliable.
 
 ### Features
 We created three features based on recent price history:
@@ -110,7 +110,7 @@ The 3-month average price change is the strongest predictor (68% feature importa
 
 ### By Region
 
-Remote border regions (Afar, Gambela, Benishangul Gumuz) have the most volatile prices. Urban markets (Addis Ababa, Dire Dawa) are more stable.
+Remote border regions (Afar, Gambela, Benishangul Gumuz) have the most volatile prices. Amhara and Addis Ababa are the most stable.
 
 ## Limitations
 
