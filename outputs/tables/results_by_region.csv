@@ -1,12 +1,12 @@
 region,real spikes,recall
-Tigray,210,0.476
-Oromia,208,0.361
-SNNPR,118,0.356
-Amhara,111,0.234
-Somali,76,0.421
-Afar,71,0.352
-Gambela,34,0.441
-B. Gumuz,18,0.167
-Addis Ababa,11,0.455
-Dire Dawa,6,0.333
+Tigray,210,0.667
+Oromia,208,0.572
+SNNPR,118,0.678
+Amhara,111,0.514
+Somali,76,0.447
+Afar,71,0.521
+Gambela,34,0.588
+B. Gumuz,18,0.444
+Addis Ababa,11,0.273
+Dire Dawa,6,0.167
 Harari,3,0.667

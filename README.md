@@ -11,7 +11,7 @@ We developed a machine learning model to predict food price spikes in Ethiopian 
 
 Food price volatility is a serious problem for food security in Ethiopia. When prices spike suddenly, vulnerable families can be pushed into poverty and malnutrition within weeks. We wanted to build an early warning system that could help humanitarian organizations, governments, and traders prepare for these spikes before they happen.
 
-Our model catches about 1 in 3 price spikes with one-month advance warning, which is nearly 4 times better than a simple baseline approach. While it generates false alarms (low precision), it works well as a screening tool to flag markets that need closer attention.
+Our model catches about 58% of price spikes with one-month advance warning. To do this it warns in about half of all months, and most warnings are false alarms, so it is a first screening tool to flag markets that need closer attention, not a precise forecast.
 
 ## Data
 
@@ -76,38 +76,46 @@ We started with the World Bank RTFP dataset (31,070 rows, 130 markets, 2007-2026
 We validated our data by comparing it with the WFP dataset. The correlations were strong (0.86-0.99), confirming the RTFP data is reliable.
 
 ### Features
-We created three features based on recent price history:
+We created five features from the price data:
 - This month's price change (%)
 - Average change over the last 3 months (momentum)
 - Current price vs. 12-month average (is the market "expensive" right now?)
+- Average change of the same crop across the region this month
+- Calendar month being predicted (harvest season)
 
 We defined a "spike" as a price increase in the top 10% for each crop. The threshold was calculated only on training data (2008-2023) to avoid leakage.
 
 ### Model
 We trained a Decision Tree (depth=4, balanced weights) on 2008-2023 data and tested on 2024-2026. We used a time-based split because this is a forecasting problem—we can't train on future data.
 
+The tree warns when its spike score is 0.30 or higher, instead of the usual 0.50. We chose this cutoff on 2021-2023 data: it is the highest one that still catches at least 90% of spikes there.
+
 For comparison, we built a simple baseline: "if this month is a spike, next month will be too."
 
 ## Results
 
-Our Decision Tree catches **37.8% of real spikes** (about 1 in 3), which is nearly 4× better than the baseline (10%). However, precision is low (8.4%)—most predictions are false alarms. This makes sense for an early warning system: it's better to investigate a false alarm than miss a real spike.
+Our Decision Tree catches **57.9% of real spikes**, up from 37.8% in our first version. Most of this gain comes from the lower warning cutoff: the model now warns in 49.6% of months, and random guessing with that many warnings would catch about 49%. Precision is low (6.7%), so most warnings are false alarms.
 
 ### Model Performance
 
-| Model | Accuracy | Precision | Recall | F1 |
-|-------|----------|-----------|--------|----|
-| Decision Tree | 72.8% | 8.4% | **37.8%** | 0.137 |
-| Baseline | 89.7% | 10.0% | 10.0% | 0.100 |
+| Model | Accuracy | Precision | Recall | F1 | Months flagged |
+|-------|----------|-----------|--------|----|----------------|
+| Decision Tree (5 features, cutoff 0.30) | 51.3% | 6.7% | **57.9%** | 0.120 | 49.6% |
+| First version (3 features, cutoff 0.50) | 72.8% | 8.4% | 37.8% | 0.137 | 25.8% |
+| Random guessing (same number of warnings) | 50.4% | 5.7% | 49.2% | 0.102 | 49.5% |
+| Baseline (spike now, spike next) | 89.7% | 10.0% | 10.0% | 0.100 | 5.8% |
+
+ROC-AUC, which does not depend on the cutoff, is 0.577 (first version: 0.559, chance: 0.5). We compared several versions on the test years before choosing this one, so the recall may be slightly optimistic.
 
 ### What Drives Spikes?
 
-The 3-month average price change is the strongest predictor (68% feature importance). This confirms that spikes build gradually—momentum matters more than sudden shocks.
+The average price change across the region is the strongest predictor (55% feature importance), followed by the calendar month (28%). Spikes tend to follow regional price rises and the season.
 
 ### By Commodity
 
-- **Sorghum** and **maize** are easier to predict (51% and 45% recall)
-- **Wheat** is moderate (34% recall)
-- **Teff** is hard to predict (12% recall) because it's less volatile
+- **Sorghum** and **maize** are easier to predict (both 65% recall)
+- **Wheat** is moderate (59% recall)
+- **Teff** is the hardest to predict (38% recall) because it's less volatile
 
 ### By Region
 
@@ -115,7 +123,7 @@ Remote border regions (Afar, Gambela, Benishangul Gumuz) have the most volatile 
 
 ## Limitations
 
-- **Low precision:** 92% of predictions are false alarms. The model needs to be used alongside expert judgment.
+- **Low precision:** About 93% of warnings are false alarms. The model needs to be used alongside expert judgment.
 - **Missing wheat markets:** We lost 65% of wheat markets due to the data quality issue.
 - **Only price data:** The model doesn't know about droughts, conflicts, or policy changes—it only sees price history.
 - **Short-term:** One-month lead time is good for rapid response but not long-term planning.
