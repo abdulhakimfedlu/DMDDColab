@@ -71,7 +71,7 @@ Market locations and regions, used to add geographic information to the WFP data
 ## What We Did
 
 ### Data Preparation
-We started with the World Bank RTFP dataset (31,070 rows, 130 markets, 2007-2026). During cleaning, we found a significant data quality issue: 84 wheat markets had impossible price jumps (the price doubled or halved in one month) caused by the World Bank changing units from "per kg" to "per 100 kg" around 2019. We had to remove these markets entirely. After cleaning, we had 103,248 rows: 129 markets for maize, teff, and sorghum, but only 45 for wheat.
+We started with the World Bank RTFP dataset (31,070 rows, 130 markets, 2007-2026). During cleaning, we found a significant data quality issue: 84 wheat markets had impossible price jumps (the price doubled or halved in one month) most likely caused by the unit switching from "per kg" to "per 100 kg". The switch happened at different times in different markets, mostly between 2012 and 2020. We had to remove these markets entirely. After cleaning, we had 103,248 rows: 129 markets for maize, teff, and sorghum, but only 45 for wheat.
 
 We validated our data by comparing it with the WFP dataset. The correlations were strong (0.86-0.99), confirming the RTFP data is reliable.
 
