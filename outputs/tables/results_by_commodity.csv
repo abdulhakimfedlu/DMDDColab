@@ -1,0 +1,5 @@
+commodity,test rows,real spikes,recall,f1
+maize,4515,284,0.447,0.14
+sorghum,4515,284,0.507,0.169
+teff_fao,4515,204,0.118,0.063
+wheat,1575,94,0.34,0.133

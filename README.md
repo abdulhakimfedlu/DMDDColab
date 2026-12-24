@@ -37,6 +37,7 @@ Market locations and regions, used to add geographic information to the WFP data
 │   └── 01 to 07                    # One notebook per project stage
 ├── outputs/
 │   ├── figures/                    # Visualizations
+│   ├── tables/                     # Results by crop and region
 │   └── *.csv                       # Results tables
 ├── report/                         # Report sections
 ├── docs/                           # Documentation
