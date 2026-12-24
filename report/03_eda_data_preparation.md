@@ -26,6 +26,8 @@ During quality inspection, we calculated the month-to-month price ratio for ever
 * **Action:** Removed all 84 corrupted wheat series to prevent false spike signals from distorting the EDA and Decision Tree model.
 * **Result:** **103,248 clean rows** remained, covering **129 markets** each for maize, sorghum, and teff, and **45 clean markets** for wheat.
 
+**Note on Completeness:** The RTFP dataset reports zero missing values because the World Bank statistically imputes gaps in hard-to-reach markets using historical trends and WFP/FAO inputs. Removing the 84 corrupted wheat series (20,076 rows) ensures our analysis reflects genuine price movements across the remaining 432 clean market-commodity series.
+
 ---
 
 ## 3.3 External Data Integration and Validation
