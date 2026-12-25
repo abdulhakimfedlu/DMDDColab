@@ -73,6 +73,22 @@ We computed monthly percentage price changes (`pct_change`) for each market-comm
 
 ### Regional Price Volatility
 
+| Region | Maize (%) | Sorghum (%) | Teff (%) | Wheat (%) | Average (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Gambela** | 9.3 | 6.7 | 4.6 | 17.5 | **9.5** |
+| **B. Gumuz** | 7.7 | 6.9 | 4.2 | 14.7 | **8.4** |
+| **Afar** | 8.8 | 8.2 | 4.5 | 11.7 | **8.3** |
+| **Dire Dawa** | 11.1 | 9.2 | 4.6 | NaN | **8.3** |
+| **Tigray** | 9.9 | 8.2 | 4.5 | 10.3 | **8.2** |
+| **Somali** | 9.3 | 9.2 | 5.2 | NaN | **7.9** |
+| **Oromia** | 9.0 | 7.8 | 4.5 | 8.6 | **7.5** |
+| **SNNPR** | 9.9 | 8.2 | 4.7 | 6.6 | **7.4** |
+| **Harari** | 10.7 | 7.2 | 4.0 | NaN | **7.3** |
+| **Addis Ababa** | 8.7 | 6.7 | 5.0 | 6.2 | **6.6** |
+| **Amhara** | 8.0 | 6.6 | 4.4 | 7.0 | **6.5** |
+
+*Note: Dire Dawa, Somali, and Harari show `NaN` for wheat because all corrupted wheat series in those regions were removed during Step 6; their regional averages are computed across the remaining three crops.*
+
 We measured regional volatility as the standard deviation of monthly percentage price changes per region and commodity (see `outputs/figures/04_region_volatility.png`):
 
 * **Most Volatile Regions:** **Gambela (9.5%)**, **Benishangul Gumuz (8.4%)**, **Afar (8.3%)**, **Dire Dawa (8.3%)**, and **Tigray (8.2%)**. Remote and border regions experience higher instability due to transport costs, conflict, and weaker market integration.
