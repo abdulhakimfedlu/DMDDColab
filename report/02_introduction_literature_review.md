@@ -1,1 +1,23 @@
-PLACEHOLDER 02_introduction_literature_review. Owner Fikir. Day Wed 23 Dec. Write this report section.
+# 2. Introduction and Literature Review
+
+## 2.1 Introduction
+
+Maize, teff, wheat and sorghum are four of the most important foods in Ethiopia. In a national survey from 2004/05, these four crops supplied more than half of the calories people ate (Berhane et al., 2012). When their prices rise suddenly, many families feel it quickly. For example, the disposable income of daily labourers in Ethiopia fell sharply when food prices soared in 2007–2008, and their wages did not catch up in the short run (Headey et al., 2012).
+
+A warning before a price jump would give aid organisations, government offices and traders some time to prepare. This is the idea behind our project. We want to answer one yes/no question:
+
+> **Will the price of this crop, in this market, spike next month?**
+
+We call a price increase a **spike** when it is among the largest 10% of monthly increases for that crop. This is our own definition, not an official one. The exact limit for each crop is given in Section 4.
+
+Our main data is the World Bank's Real-Time Food Prices for Ethiopia (Andrée, 2021). It has monthly prices for each market from January 2007 to November 2026. Not every price in it was collected directly in a market: the World Bank uses machine learning to estimate the missing ones. For this reason, we also compared it with food prices from the World Food Programme (WFP, n.d.). We used the WFP prices only for checking, not for training the model.
+
+To make the predictions we used a **Decision Tree**, a model that asks a short series of yes/no questions and then gives an answer. We chose it because its rules are easy to read and explain. We trained it on the years up to 2023 and tested it on 2024–2026, so it was tested on months it was not trained on.
+
+The project has limits. The model learns only from past prices and the time of year. It does not know about conflict, weather or government decisions, which can also affect prices. We therefore see it as a first screening tool that shows where to look more closely, not as an exact forecast.
+
+The rest of the report is organised as follows. Section 3 describes the data and how we prepared it. Section 4 explains the model and its results. Section 5 gives our insights and recommendations, and Section 6 covers the limitations and next steps.
+
+## 2.2 Literature Review
+
+PLACEHOLDER literature review. Owner Fikir. To be written next.
