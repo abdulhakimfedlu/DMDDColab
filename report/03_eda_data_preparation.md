@@ -57,6 +57,8 @@ The 15.1% median gap for **teff** is expected because WFP retail records were fi
 
 ### Monthly Price Changes and National Price Index
 
+Using the **median** monthly percentage change across markets rather than the mean prevents isolated outlier markets from distorting the national trend, while indexing to `Jan 2007 = 100` allows fair comparison across crops recorded in different raw units.
+
 We computed monthly percentage price changes (`pct_change`) for each market-commodity series:
 
 | Commodity | Mean (%) | Std. Dev. (%) | Min (%) | Max (%) |
