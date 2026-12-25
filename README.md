@@ -1,190 +1,165 @@
 # Ethiopian Food Price Spike Prediction
 
+This project uses a Decision Tree classifier to predict whether the price of a staple crop in an Ethiopian market will spike in the following month. It covers maize, teff, wheat and sorghum, using monthly market prices from January 2007 to November 2026.
+
 **Course:** Knowledge Discovery and Data Mining (KDDM), BITS College  
 **Team:** Abdulhakim Fedlu (Lead), Fitsum Birhanu, Fikir Samuel, Dagim Bireda, Jabez Shiferaw
 
-## Overview
+## Contents
 
-We developed a machine learning model to predict food price spikes in Ethiopian markets. The project analyzes 20 years of price data (2007-2026) for four staple crops—maize, teff, wheat, and sorghum—across 130 markets to predict whether prices will spike in the next month.
+- [Background and Objective](#background-and-objective)
+- [Data Sources](#data-sources)
+- [Methodology](#methodology)
+- [Results](#results)
+- [Limitations](#limitations)
+- [Future Work](#future-work)
+- [Repository Structure](#repository-structure)
+- [Getting Started](#getting-started)
 
-## Why We Built This
+## Background and Objective
 
-Food price volatility is a serious problem for food security in Ethiopia. When prices spike suddenly, vulnerable families can be pushed into poverty and malnutrition within weeks. We wanted to build an early warning system that could help humanitarian organizations, governments, and traders prepare for these spikes before they happen.
+Sudden increases in food prices reduce what households can afford and put food security at risk. A warning one month ahead would give humanitarian organizations, government agencies and traders time to look into a market before the increase happens.
 
-Our model catches about 58% of price spikes with one-month advance warning. To do this it warns in about half of all months, and most warnings are false alarms, so it is a first screening tool to flag markets that need closer attention, not a precise forecast.
+We treat this as a binary classification problem: given the price history of a crop in a market up to the current month, will its price spike next month? A **spike** is a monthly price increase in the top 10% for that crop.
 
-## Data
+## Data Sources
 
-We used three publicly available datasets:
+| Dataset | Role | Description |
+|---------|------|-------------|
+| [World Bank Real-Time Food Prices (RTFP)](https://microdata.worldbank.org/index.php/catalog/study/ETH_2021_RTFP_v02_M) | Main dataset | Monthly prices by market, 31,070 rows |
+| [WFP Food Prices for Ethiopia](https://data.humdata.org/dataset/wfp-food-prices-for-ethiopia) | Validation | Reported market prices, 98 markets after cleaning |
+| WFP Markets (same source as above) | Supporting | Market locations and regions |
 
-**1. World Bank Real-Time Food Prices (RTFP) - Ethiopia**  
-Our main dataset with monthly prices for four crops across 130 markets from 2007 to 2026 (31,070 observations). Download from [World Bank Microdata Library](https://microdata.worldbank.org/index.php/catalog/study/ETH_2021_RTFP_v02_M).
+All three files are included in the repository. See [data/README.md](data/README.md) for details.
 
-**2. WFP Food Prices for Ethiopia**  
-World Food Programme price data from 98 markets (after cleaning). We used this to validate the accuracy of the RTFP dataset. Download from [Humanitarian Data Exchange](https://data.humdata.org/dataset/wfp-food-prices-for-ethiopia).
+## Methodology
 
-**3. WFP Markets Metadata**  
-Market locations and regions, used to add geographic information to the WFP data. Same source as above.
+The project follows the stages of the Knowledge Discovery in Databases (KDD) process.
 
-**Note:** The CSV files are included in the `data/` folder, so you don't need to download them. The links above show where they came from. See [data/README.md](data/README.md) for details.
+### 1. Selection
 
-## Project Structure
+We kept the market name, region, date and the prices of the four crops from the World Bank dataset.
 
-```
-├── data/                           # Raw CSV files and processed data
-├── notebooks/
-│   ├── 00_final_combined.ipynb     # Main notebook, joins 01 to 07
-│   └── 01 to 07                    # One notebook per project stage
-├── outputs/
-│   ├── figures/                    # Visualizations
-│   ├── tables/                     # Results by crop and region
-│   └── *.csv                       # Results tables
-├── report/                         # Report sections
-├── presentation/                   # Presentation files
-├── docs/                           # Team plan
-├── .gitignore
-├── CONTRIBUTING.md                 # Git steps for the team
-├── README.md
-└── requirements.txt                # Python packages
-```
+### 2. Preprocessing
 
-### Notebooks
+- Removed 239 national "Market Average" rows, leaving 129 markets in 11 regions.
+- Corrected the region of one market (Bichena, in Amhara).
+- Reshaped the data so that each row is one crop in one market in one month.
+- Removed the wheat series of 84 markets where the price more than doubled or fell by more than half in a single month. The most likely cause is a change of unit from 1 kg to 100 kg within the series.
 
-| Notebook | What it does | Author |
-|----------|--------------|--------|
-| `00_final_combined` | The full project in one notebook | Abdulhakim |
-| `01_data_selection` | Loads the World Bank data and keeps the columns we need | Abdulhakim |
-| `02_preprocessing` | Cleans the data and removes broken price series | Fitsum |
-| `03_wfp_integration_validation` | Checks our prices against the WFP data | Fikir |
-| `04_eda` | Explores price changes, the national index and regional volatility | Dagim |
-| `05_features_target_split` | First version of the features, spike target and time split | Jabez |
-| `06_decision_tree_model` | Trains, improves and tests the Decision Tree | Abdulhakim |
-| `07_evaluation_interpretation` | Explains the tree and the results by crop and region | Fitsum |
+The cleaned dataset has 103,248 rows: 129 markets each for maize, teff and sorghum, and 45 for wheat.
 
-## How to Run
+### 3. Integration and Validation
 
-**Prerequisites:** Python 3.12 and, if you want the faster setup, [uv](https://docs.astral.sh/uv/)
+We matched 8,944 World Bank prices with WFP prices for the same crop, market and month. The correlations range from 0.86 (sorghum) to 0.99 (maize), so the two sources broadly agree. About 90% of the matched maize prices are identical in both datasets, so the maize comparison is not fully independent.
 
-1. Clone this repository. The CSV files are already in the `data/` folder.
-2. Create the environment and install the packages, using **one** of these options.
+### 4. Exploratory Analysis
 
-   **Option A: uv (faster).** Install uv once with `winget install astral-sh.uv` on Windows, or see the [install guide](https://docs.astral.sh/uv/getting-started/installation/) for other systems. Then run:
-   ```bash
-   uv venv --python 3.12
-   uv pip install -r requirements.txt
-   ```
-
-   **Option B: pip.**
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-3. Open `notebooks/00_final_combined.ipynb` in VS Code or Jupyter, choose `.venv` as the kernel, and run all cells
-
-The final notebook runs on its own from the raw files. To run the separate notebooks instead, run 01 to 07 in order, because some of them use files saved by earlier ones.
-
-Team members: see [CONTRIBUTING.md](CONTRIBUTING.md) for our Git steps.
-
-## What We Did
-
-### Data Preparation
-We started with the World Bank RTFP dataset (31,070 rows, 130 markets, 2007-2026). During cleaning, we found a significant data quality issue: 84 wheat markets had impossible price jumps (the price doubled or halved in one month) most likely caused by the unit switching from "per kg" to "per 100 kg". The switch happened at different times in different markets, mostly between 2012 and 2020. We had to remove these markets entirely. After cleaning, we had 103,248 rows: 129 markets for maize, teff, and sorghum, but only 45 for wheat.
-
-We validated our data by comparing it with the WFP dataset. The correlations were strong (0.86-0.99), so the two sources agree well. For maize this is not a fully independent check, because about 90% of the prices are identical in both datasets.
-
-![World Bank and WFP prices compared](outputs/figures/02_rtfp_vs_wfp.png)
-
-### Features
-We created five features from the price data:
-- This month's price change (%)
-- Average change over the last 3 months (momentum)
-- Current price vs. 12-month average (is the market "expensive" right now?)
-- Average change of the same crop across the region this month
-- Calendar month being predicted (harvest season)
-
-We defined a "spike" as a price increase in the top 10% for each crop. The threshold was calculated only on training data (2008-2023) to avoid leakage.
-
-### Model
-We trained a Decision Tree (depth=4, balanced weights) on 2008-2023 data and tested on 2024-2026. We used a time-based split because this is a forecasting problem—we can't train on future data.
-
-The tree warns when its spike score is 0.30 or higher, instead of the usual 0.50. We chose this cutoff on 2021-2023 data: it is the highest one that still catches at least 90% of spikes there.
-
-For comparison, we used simple methods such as random guessing and the rule "if this month is a spike, next month will be too."
-
-### How We Improved the Model
-Our first tree used only the first three features and the normal cutoff. We kept the same algorithm and tree settings and made two changes:
-
-| Step | Recall | Precision | Months flagged |
-|------|--------|-----------|----------------|
-| First version: 3 features, cutoff 0.50 | 37.8% | 8.4% | 25.8% |
-| Add the regional average and the calendar month | 37.4% | 7.9% | 27.0% |
-| Lower the cutoff to 0.30 | **57.9%** | 6.7% | 49.6% |
-
-The new features alone did not raise recall. The gain comes from the lower cutoff, which means more warnings. We accepted more false alarms because, for an early warning system, missing a real spike is worse.
-
-## Results
-
-On the test years (15,120 rows, of which 866 are real spikes), our Decision Tree catches **57.9% of real spikes**. It warns in 49.6% of months, and random guessing with that many warnings would catch about 49%, so the model is about 9 points better than chance. Precision is low (6.7%), so most warnings are false alarms.
-
-### Model Performance
-
-| Model | Accuracy | Precision | Recall | F1 | Months flagged |
-|-------|----------|-----------|--------|----|----------------|
-| Decision Tree (5 features, cutoff 0.30) | 51.3% | 6.7% | **57.9%** | 0.120 | 49.6% |
-| First version (3 features, cutoff 0.50) | 72.8% | 8.4% | 37.8% | 0.137 | 25.8% |
-| Random guessing (same number of warnings) | 50.4% | 5.7% | 49.2% | 0.102 | 49.5% |
-| Baseline (spike now, spike next) | 89.7% | 10.0% | 10.0% | 0.100 | 5.8% |
-
-ROC-AUC, which does not depend on the cutoff, is 0.577 (first version: 0.559, chance: 0.5). We compared several versions on the test years before choosing this one, so the recall may be slightly optimistic.
-
-### What Drives Spikes?
-
-The average price change across the region is the strongest predictor (55% feature importance), followed by the calendar month (28%). Spikes tend to follow regional price rises and the season.
-
-![Feature importance](outputs/figures/06_feature_importance.png)
-
-### By Commodity
-
-- **Sorghum** and **maize** are easier to predict (both 65% recall)
-- **Wheat** is moderate (59% recall)
-- **Teff** is the hardest to predict (38% recall) because it's less volatile
-
-### By Region
-
-Remote border regions (Afar, Gambela, Benishangul Gumuz) have the most volatile prices. Amhara and Addis Ababa are the most stable.
-
-Among regions with at least 20 real spikes, the model works best in SNNPR (68% recall) and Tigray (67%), and worst in Somali (45%). Benishangul Gumuz, Addis Ababa, Dire Dawa and Harari have fewer than 20 real spikes in the test years, so their results are not reliable.
+We studied monthly price changes, a national price index for each crop and volatility by region. Teff is the least volatile crop. Gambela, Benishangul Gumuz and Afar have the most volatile prices, while Amhara and Addis Ababa are the most stable.
 
 ![Price volatility by region](outputs/figures/04_region_volatility.png)
 
+### 5. Feature Engineering
+
+The model uses five features, all known before the month being predicted:
+
+| Feature | Meaning |
+|---------|---------|
+| `pct_change` | Price change this month (%) |
+| `avg_change_3m` | Average monthly price change over the last three months |
+| `price_vs_12m_avg` | Current price relative to its 12-month average |
+| `region_avg_change` | Average price change of the same crop across the region this month |
+| `target_month` | Calendar month being predicted, to capture seasonality |
+
+### 6. Modeling
+
+- **Time-based split:** we trained on 2008-2023 (82,944 rows) and tested on 2024-2026 (15,120 rows), so the model is always tested on later data than it learned from.
+- **No leakage in the target:** the spike thresholds were calculated from the training years only.
+- **Algorithm:** a Decision Tree with a maximum depth of 4, at least 100 samples per leaf and balanced class weights. We chose it because its rules can be read and explained.
+- **Warning cutoff:** the model warns when its spike score is about 0.30 or higher, instead of the usual 0.50. We selected this value on 2021-2023 data as the highest cutoff that caught at least 90% of spikes, because a missed spike is more costly than a false alarm.
+
+### 7. Evaluation
+
+We compared the model with its first version, a simple persistence rule and random guessing. Only 5.7% of test rows are spikes, so accuracy is misleading, and we focus on recall, precision and ROC-AUC.
+
+## Results
+
+| Model | Recall | Precision | F1 | Accuracy | Rows flagged |
+|-------|--------|-----------|----|----------|--------------|
+| **Final Decision Tree** (5 features, cutoff 0.30) | **57.9%** | 6.7% | 0.120 | 51.3% | 49.6% |
+| First Decision Tree (3 features, cutoff 0.50) | 37.8% | 8.4% | 0.137 | 72.8% | 25.8% |
+| Random guessing (similar number of warnings) | 49.2% | 5.7% | 0.102 | 50.4% | 49.5% |
+| Persistence rule (spike now, spike next month) | 10.0% | 10.0% | 0.100 | 89.7% | 5.8% |
+
+- **Overall performance:** the final model catches 57.9% of spikes, about 9 percentage points more than random guessing with a similar number of warnings. Its ROC-AUC is 0.577, where 0.5 is chance.
+- **Source of the improvement:** the higher recall comes from the lower cutoff. The two added features raised ROC-AUC only slightly, from 0.559 to 0.577.
+- **Main predictors:** the regional average price change (55% of feature importance) and the calendar month (28%).
+- **By crop:** recall is highest for sorghum and maize (both 65%), followed by wheat (59%) and teff (38%).
+
+![Feature importance](outputs/figures/06_feature_importance.png)
+
+The model is suitable as a first screening tool that points to markets needing closer attention. It is not a precise forecast. Full results by crop and region are in [outputs/tables/](outputs/tables/).
+
 ## Limitations
 
-- **Low precision:** About 93% of warnings are false alarms. The model needs to be used alongside expert judgment.
-- **Only a little better than chance:** ROC-AUC is 0.577, where 0.5 is chance.
-- **Missing wheat markets:** We lost 65% of wheat markets due to the data quality issue.
-- **Only price data:** The model doesn't know about droughts, conflicts, or policy changes—it only sees price history.
-- **Notebook 05 is an earlier version:** It uses a fixed 10% spike line and an 80/20 split. The final model uses the features, target and split in notebook 06.
-- **Short-term:** One-month lead time is good for rapid response but not long-term planning.
+- **Many false alarms:** about 93% of warnings are not followed by a spike, so they need expert review before any action.
+- **Modest predictive power:** the model performs only slightly better than chance.
+- **Possible optimism:** we compared several versions on the test years, so the reported recall may be slightly high.
+- **Reduced wheat coverage:** 84 of 129 wheat markets were removed because of the unit problem.
+- **Price data only:** the model does not include weather, conflict, exchange rates or policy changes.
 
-## What We'd Do Next
+## Future Work
 
-If we continued this project, we'd:
-- Add rainfall data, conflict events, and exchange rates
-- Try longer prediction windows (2-3 months)
-- Build separate models for each region or commodity
-- Contact the World Bank about fixing the wheat unit issue
+- Add rainfall, conflict and exchange rate data.
+- Test prediction windows of two to three months.
+- Train separate models by crop or region.
+- Recover the removed wheat series by correcting their units.
 
-## Technologies Used
+## Repository Structure
 
-- **Python 3.12** for all analysis
-- **pandas** for data manipulation
-- **scikit-learn** for the Decision Tree model
-- **matplotlib** for visualizations
-- **Jupyter** for the notebook environment
-- **uv** (optional) for creating the environment and installing packages
+```
+├── data/               # Raw datasets and processed files
+├── notebooks/          # Analysis notebooks (see below)
+├── outputs/            # Figures and result tables
+├── report/             # Written report
+├── presentation/       # Presentation material
+├── docs/               # Project planning
+├── README.md
+└── requirements.txt    # Python dependencies
+```
 
----
+| Notebook | Purpose | Author |
+|----------|---------|--------|
+| [00_final_combined](notebooks/00_final_combined.ipynb) | Complete project in one notebook | Abdulhakim |
+| [01_data_selection](notebooks/01_data_selection.ipynb) | Loads the data and selects the required columns | Abdulhakim |
+| [02_preprocessing](notebooks/02_preprocessing.ipynb) | Cleans the data and removes faulty price series | Fitsum |
+| [03_wfp_integration_validation](notebooks/03_wfp_integration_validation.ipynb) | Compares World Bank prices with WFP prices | Fikir |
+| [04_eda](notebooks/04_eda.ipynb) | Explores price changes, trends and regional volatility | Dagim |
+| [05_features_target_split](notebooks/05_features_target_split.ipynb) | First version of the features, target and split, later refined in notebook 06 | Jabez |
+| [06_decision_tree_model](notebooks/06_decision_tree_model.ipynb) | Trains, improves and tests the Decision Tree | Abdulhakim |
+| [07_evaluation_interpretation](notebooks/07_evaluation_interpretation.ipynb) | Interprets the model and its results by crop and region | Fitsum |
 
-**Team:** Abdulhakim Fedlu (Lead), Fitsum Birhanu, Fikir Samuel, Dagim Bireda, Jabez Shiferaw  
-**Course:** Knowledge Discovery and Data Mining (KDDM), BITS College
+## Getting Started
+
+**Requirements:** Python 3.12. The main libraries are pandas, NumPy, scikit-learn and Matplotlib.
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/abdulhakimfedlu/DMDDColab.git
+   cd DMDDColab
+   ```
+
+2. Create a virtual environment and install the dependencies:
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
+   pip install -r requirements.txt
+   ```
+
+   With [uv](https://docs.astral.sh/uv/), use `uv venv --python 3.12` followed by `uv pip install -r requirements.txt` instead.
+
+3. Open `notebooks/00_final_combined.ipynb` in Jupyter or VS Code, select the `.venv` kernel and run all cells.
+
+The combined notebook runs directly from the raw data. To run the individual notebooks instead, run 01 to 07 in order, because some of them use files saved by earlier ones.
