@@ -1,1 +1,88 @@
-PLACEHOLDER 03_eda_data_preparation. Owner Dagim. Day Thu 24 Dec. Write this report section.
+# 3. Exploratory Data Analysis and Data Preparation
+
+## 3.1 Data Selection
+
+This project uses monthly staple food price data from the World Bank's Real-Time Food Prices (RTFP) dataset (`ETH_RTFP_mkt_2007_2026-11-17.csv`), covering **31,070 rows and 74 columns** across **130 Ethiopian markets** from **January 2007 to November 2026**. We selected four core staple crops for analysis: **maize, teff (`teff_fao`), wheat, and sorghum**.
+
+To validate the reliability of the World Bank dataset, we also integrated an external dataset from the World Food Programme (WFP) (`wfp_food_prices_eth.csv` and `wfp_markets_eth.csv`).
+
+---
+
+## 3.2 Data Preprocessing and Cleaning
+
+Before analysis and modeling, we performed the following preprocessing steps on the RTFP dataset:
+
+1. **Column Selection:** Retained only the seven relevant columns (`mkt_name`, `region`, `price_date`, and the four crop price columns).
+2. **Region Correction:** Fixed a data-entry error where `Bichena` market had its own name listed in the region column instead of `Amhara`.
+3. **Aggregate Removal:** Removed **239 rows** labelled `Market Average` because they represent national aggregates rather than individual market observations.
+4. **Completeness Check:** Verified that there were **0 missing values** and **0 duplicate market-month rows** across all selected columns.
+5. **Reshaping to Long Format:** Transformed the dataset from wide format (one column per crop) to long format (one row per market, commodity, and month), resulting in **123,324 rows**.
+
+### Detecting and Removing Broken Price Series
+
+During quality inspection, we calculated the month-to-month price ratio for every market-commodity series and flagged any observation where the price doubled (`ratio > 2`) or halved (`ratio < 0.5`) in a single month.
+
+* **Finding:** **84 wheat market series** contained impossible jumps (often exceeding 1,000% in a single month) caused by a measurement unit change from **ETB per kilogram** to **ETB per 100 kilograms** around 2019 (see `outputs/figures/01_wheat_unit_problem.png`).
+* **Action:** Removed all 84 corrupted wheat series to prevent false spike signals from distorting the EDA and Decision Tree model.
+* **Result:** **103,248 clean rows** remained, covering **129 markets** each for maize, sorghum, and teff, and **45 clean markets** for wheat.
+
+---
+
+## 3.3 External Data Integration and Validation
+
+To verify that the cleaned RTFP prices reflect real market conditions, we cross-checked them against WFP retail prices:
+
+* Filtered WFP data to retail prices for white varieties of maize, teff, wheat, and sorghum.
+* Standardized all WFP prices to **ETB per 100 KG** and aligned dates to month-start, yielding **10,939 WFP rows across 98 markets**.
+* Converted RTFP sorghum prices to per-100-KG for a direct comparison and merged both datasets on market, commodity, and month.
+
+This produced **8,944 matched market-month observations** with strong agreement across all four crops (see `outputs/figures/02_rtfp_vs_wfp.png`):
+
+| Commodity | Matched Observations | Correlation ($r$) | Typical Median Gap |
+| :--- | :---: | :---: | :---: |
+| **Maize** | 6,153 | 0.99 | 0.0% |
+| **Wheat** | 443 | 0.95 | 9.7% |
+| **Teff (`teff_fao`)** | 706 | 0.89 | 15.1% |
+| **Sorghum** | 1,642 | 0.86 | 16.1% |
+
+Correlations between **0.86 and 0.99** confirm that the World Bank RTFP dataset is reliable for modeling.
+
+---
+
+## 3.4 Exploratory Data Analysis (EDA)
+
+### Monthly Price Changes and National Price Index
+
+We computed monthly percentage price changes (`pct_change`) for each market-commodity series:
+
+| Commodity | Mean (%) | Std. Dev. (%) | Min (%) | Max (%) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Maize** | 2.01 | 9.08 | -48.57 | 75.52 |
+| **Wheat** | 2.02 | 8.91 | -48.64 | 95.94 |
+| **Sorghum** | 1.96 | 7.76 | -41.74 | 64.71 |
+| **Teff (`teff_fao`)** | 1.52 | 4.56 | -23.60 | 34.53 |
+
+* **Key Insight:** While average monthly inflation sits around **1.5%–2.0%**, high standard deviations (**7.8%–9.1%** for maize, wheat, and sorghum) show that sharp monthly swings are common. Teff is notably more stable (**4.56%** std. dev.).
+* **National Price Index:** Compounding the median monthly price change across markets (base `Jan 2007 = 100`, see `outputs/figures/03_national_price_index.png`) reveals sustained long-term price growth across all four crops, with sharp surges aligning with major shocks: the **2008 global food crisis**, the **2011 Horn of Africa drought**, and the **2020–2022 COVID-19 and conflict period**.
+
+### Regional Price Volatility
+
+We measured regional volatility as the standard deviation of monthly percentage price changes per region and commodity (see `outputs/figures/04_region_volatility.png`):
+
+* **Most Volatile Regions:** **Gambela (9.5%)**, **Benishangul Gumuz (8.4%)**, **Afar (8.3%)**, **Dire Dawa (8.3%)**, and **Tigray (8.2%)**. Remote and border regions experience higher instability due to transport costs, conflict, and weaker market integration.
+* **Most Stable Regions:** **Amhara (6.5%)** and **Addis Ababa (6.6%)**, reflecting stronger supply-chain connectivity and larger urban/production hubs.
+
+---
+
+## 3.5 Feature Engineering and Train-Test Preparation
+
+To prepare the cleaned dataset for the Decision Tree classifier, we engineered three momentum and relative-price features per market-commodity series:
+
+1. **`pct_change`:** Current month's percentage price change (short-term momentum).
+2. **`avg_change_3m`:** Rolling 3-month average percentage change (recent trend).
+3. **`price_vs_12m_avg`:** Current price divided by its 12-month rolling average (relative price level).
+
+### Target Definition and Time-Based Split
+
+* **Time-Based Split:** To prevent data leakage in time-series forecasting, we split strictly by time rather than randomly—training on **2008–2023 (82,944 rows)** and testing on **2024–2026 (15,120 rows)**.
+* **Spike Thresholds:** A price spike (`spike_next = 1`) is defined as a next-month price increase in the **top 10%** of the training period only: **13.25% (maize)**, **11.34% (wheat)**, **11.19% (sorghum)**, and **7.01% (teff)**. Spikes make up **10.0%** of the training set and **5.7%** of the more stable 2024–2026 test set.
