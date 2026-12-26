@@ -8,7 +8,7 @@ A warning before a price jump would give aid organisations, government offices a
 
 > **Will the price of this crop, in this market, spike next month?**
 
-We call a price increase a **spike** when it is among the largest 10% of monthly increases for that crop. This is our own definition, not an official one. The exact limit for each crop is given in Section 4.
+We call a price increase a **spike** when the next month's increase is above that crop's 90th-percentile threshold calculated from the 2008–2023 training years. We apply each crop-specific threshold unchanged to later months. This is our own definition, not an official one. The exact limits are given in Section 4.
 
 Our main data is the World Bank's Real-Time Food Prices for Ethiopia (Andrée, 2021b). It has monthly prices for each market from January 2007 to November 2026. Not every price in it was collected directly in a market: the World Bank uses machine learning to estimate the missing ones. For this reason, we also compared it with food prices from the World Food Programme (WFP, n.d.). We used the WFP prices only for checking, not for training the model.
 
