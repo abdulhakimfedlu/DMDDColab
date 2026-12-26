@@ -2,20 +2,20 @@
 
 Everyone adds the real sources they used, in alphabetical order. Do not invent sources.
 
-Abraha, S. (2021). *Forecasting Ethiopian agricultural commodity price using time series features and technical indicators* [Poster presentation]. Black in AI Workshop, NeurIPS 2021. https://neurips.cc/virtual/2021/48425
+Abay, K. A., Tafere, K., Berhane, G., Chamberlin, J., & Abay, M. H. (2023). Near-real-time welfare and livelihood impacts of an active war: Evidence from Ethiopia. *Food Policy*, *119*, 102526. https://doi.org/10.1016/j.foodpol.2023.102526
 
-Andrée, B. P. J. (2021a). *Estimating food price inflation from partial surveys* (Policy Research Working Paper 9886). World Bank. https://doi.org/10.1596/1813-9450-9886
+Andrée, B. P. J. (2021). *Estimating food price inflation from partial surveys* (Policy Research Working Paper No. 9886). World Bank. https://doi.org/10.1596/1813-9450-9886
 
-Andrée, B. P. J. (2021b). *Monthly food price estimates by product and market* (Ethiopia, file dated 2026-11-17; ETH_2021_RTFP_v02_M) [Data set]. World Bank Microdata Library. https://doi.org/10.48529/2ZH0-JF55
+Baquedano, F. G. (2015). *Developing an indicator of price anomalies as an early warning tool: A compound growth approach*. Food and Agriculture Organization of the United Nations. https://openknowledge.fao.org/items/6322f374-7e0c-4a2f-804d-59af44a27439
 
-Andrée, B. P. J., Chamorro, A., Kraay, A., Spencer, P., & Wang, D. (2020). *Predicting food crises* (Policy Research Working Paper 9412). World Bank. http://hdl.handle.net/10986/34510
-
-Berhane, G., McBride, L., Hirfrfot, K. T., & Tamiru, S. (2012). Patterns in foodgrain consumption and calorie intake. In P. Dorosh & S. Rashid (Eds.), *Food and agriculture in Ethiopia: Progress and policy challenges* (pp. 190–218). University of Pennsylvania Press. https://hdl.handle.net/10568/154146
-
-Headey, D. D., Bachewe, F. N., Worku, I., Dereje, M., & Taffesse, A. S. (2012). *Urban wage behavior and food price inflation: The case of Ethiopia* (ESSP Working Paper 41). International Food Policy Research Institute. https://hdl.handle.net/10568/153897
+Berhane, G., McBride, L., Hirfrfot, K. T., & Tamiru, S. (2012). Patterns in foodgrain consumption and calorie intake. In P. Dorosh & S. Rashid (Eds.), *Food and agriculture in Ethiopia: Progress and policy challenges* (pp. 190–216). University of Pennsylvania Press. https://hdl.handle.net/10568/154146
 
 Matz, J. A., Kalkuhl, M., & Abegaz, G. A. (2015). The short-term impact of price shocks on food security: Evidence from urban and rural Ethiopia. *Food Security*, *7*(3), 657–679. https://doi.org/10.1007/s12571-015-0467-4
 
-Saito, T., & Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. *PLOS ONE*, *10*(3), e0118432. https://doi.org/10.1371/journal.pone.0118432
+Ogol, B. O., Omondi, E., Olukuru, J., Muriithi, B., & Senagi, K. (2025). Predicting food prices in Kenya using machine learning: A hybrid model approach with XGBoost and gradient boosting. *Frontiers in Artificial Intelligence*, *8*, 1661989. https://doi.org/10.3389/frai.2025.1661989
 
-World Food Programme. (n.d.). *Ethiopia - Food prices* [Data set]. Humanitarian Data Exchange. https://data.humdata.org/dataset/wfp-food-prices-for-ethiopia
+World Bank. (2026). *Real Time Food Prices for Ethiopia* [Data set, release of 17 November 2026]. https://microdata.worldbank.org/index.php/catalog/study/ETH_2021_RTFP_v02_M
+
+World Food Programme. (2014). *Calculation and use of the Alert for Price Spikes (ALPS) indicator* (Technical guidance note). https://documents.wfp.org/stellent/groups/public/documents/manual_guide_proced/wfp264186.pdf
+
+World Food Programme. (2026). *Food prices for Ethiopia* [Data set]. Humanitarian Data Exchange. https://data.humdata.org/dataset/wfp-food-prices-for-ethiopia
