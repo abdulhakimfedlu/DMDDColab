@@ -98,6 +98,13 @@ We measured regional volatility as the standard deviation of monthly percentage 
 
 ## 3.5 Feature Engineering and Train-Test Preparation
 
+| Feature / Variable | Role | Purpose |
+| :--- | :--- | :--- |
+| `pct_change` | Input Feature | Captures immediate 1-month price momentum |
+| `avg_change_3m` | Input Feature | Captures 3-month rolling trend (strongest predictor) |
+| `price_vs_12m_avg` | Input Feature | Measures current price relative to its 12-month average |
+| `spike_next` | Target (`0`/`1`) | Flags whether next month's increase exceeds the training top-10% threshold |
+
 To prepare the cleaned dataset for the Decision Tree classifier, we engineered three momentum and relative-price features per market-commodity series:
 
 1. **`pct_change`:** Current month's percentage price change (short-term momentum).
