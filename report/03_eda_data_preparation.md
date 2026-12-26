@@ -115,3 +115,5 @@ To prepare the cleaned dataset for the Decision Tree classifier, we engineered t
 
 * **Time-Based Split:** To prevent data leakage in time-series forecasting, we split strictly by time rather than randomly—training on **2008–2023 (82,944 rows)** and testing on **2024–2026 (15,120 rows)**.
 * **Spike Thresholds:** A price spike (`spike_next = 1`) is defined as a next-month price increase in the **top 10%** of the training period only: **13.25% (maize)**, **11.34% (wheat)**, **11.19% (sorghum)**, and **7.01% (teff)**. Spikes make up **10.0%** of the training set and **5.7%** of the more stable 2024–2026 test set.
+
+Dropping the initial 11-month rolling window and the final month without a next-month label removes **5,184 rows**, leaving **98,064 modeling rows** (**82,944** for training and **15,120** for testing). This prepared dataset feeds directly into the Decision Tree classifier evaluated in Section 4.
