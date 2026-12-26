@@ -10,7 +10,7 @@ This file shows who did what and when. Dates are taken from the Git history.
 
 | Member                  | Area       | Work done                                                      |
 |-------------------------|------------|----------------------------------------------------------------|
-| Abdulhakim Fedlu (Lead) | Notebooks  | 01 Data selection, 06 Decision Tree model, 00 Final combined   |
+| Abdulhakim Fedlu (Lead) | Notebooks  | 01 Data selection, 06 Decision Tree model, Decision Tree final notebook, Regression comparison, Random Forest comparison |
 | Abdulhakim Fedlu (Lead) | Report     | 05 Insights and recommendations, 06 Limitations and next steps |
 | Abdulhakim Fedlu (Lead) | Repository | Setup, README files, Git workflow guide, merging pull requests |
 | Abdulhakim Fedlu (Lead) | Data       | Raw datasets                                                   |

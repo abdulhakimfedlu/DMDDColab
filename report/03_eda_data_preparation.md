@@ -22,7 +22,7 @@ Before analysis and modeling, we performed the following preprocessing steps on 
 
 During quality inspection, we calculated the month-to-month price ratio for every market-commodity series and flagged any observation where the price doubled (`ratio > 2`) or halved (`ratio < 0.5`) in a single month.
 
-* **Finding:** **84 wheat market series** contained impossible jumps (often exceeding 1,000% in a single month) caused by a measurement unit change from **ETB per kilogram** to **ETB per 100 kilograms** around 2019 (see `outputs/figures/01_wheat_unit_problem.png`).
+* **Finding:** **84 wheat market series** contained impossible jumps (in 16 of these markets, a rise of more than 1,000% in a single month). The most likely cause is a measurement unit change from **ETB per kilogram** to **ETB per 100 kilograms**. It happened at different times in different markets, mostly between 2012 and 2020 (see `outputs/figures/01_wheat_unit_problem.png`).
 * **Action:** Removed all 84 corrupted wheat series to prevent false spike signals from distorting the EDA and Decision Tree model.
 * **Result:** **103,248 clean rows** remained, covering **129 markets** each for maize, sorghum, and teff, and **45 clean markets** for wheat.
 
@@ -81,6 +81,8 @@ To prepare the cleaned dataset for the Decision Tree classifier, we engineered t
 1. **`pct_change`:** Current month's percentage price change (short-term momentum).
 2. **`avg_change_3m`:** Rolling 3-month average percentage change (recent trend).
 3. **`price_vs_12m_avg`:** Current price divided by its 12-month rolling average (relative price level).
+
+Two more features, the regional average change and the calendar month, were added later to improve the tree. They are described in Section 4.4.
 
 ### Target Definition and Time-Based Split
 

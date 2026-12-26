@@ -1,8 +1,8 @@
 # Ethiopian Food Price Spike Prediction
 
-This project uses a Decision Tree classifier to predict, one month ahead, whether the price of a staple crop in an Ethiopian market will spike. It covers maize, teff, wheat and sorghum in 129 markets, using monthly prices from January 2007 to November 2026.
+This project predicts, one month ahead, whether the price of a staple crop in an Ethiopian market will spike. We used three algorithms: a Decision Tree first, and then regression and a Random Forest to check if the results improve. The project covers maize, teff, wheat and sorghum in 129 markets, using monthly prices from January 2007 to November 2026.
 
-On unseen data from 2024 to 2026, the model catches 57.9% of price spikes, compared with 49.2% for random guessing with a similar number of warnings. Only 6.7% of its warnings are followed by a spike, so it is intended as a first screening tool and not as a precise forecast.
+On unseen data from 2024 to 2026, the Random Forest gave the best results. It catches 68.7% of price spikes, compared with 57.9% for the Decision Tree and 57.3% for logistic regression. We keep the Decision Tree as our main model because every warning it gives can be explained. Even for the Random Forest, only 8.1% of warnings are followed by a spike, so the project is a first screening tool and not a precise forecast.
 
 **Course:** Knowledge Discovery and Data Mining (KDDM), BITS College  
 **Team:** Abdulhakim Fedlu (Lead), Fitsum Birhanu, Fikir Samuel, Dagim Bireda, Jabez Shiferaw
@@ -62,35 +62,39 @@ Start Jupyter:
 uv run jupyter lab             # with pip: jupyter lab
 ```
 
-Open `notebooks/00_final_combined.ipynb` and run all cells. You can also open it in VS Code and select the `.venv` kernel.
+Open `notebook_decision_tree/decision_tree_final_notebook.ipynb` and run all cells. You can also open it in VS Code and select the `.venv` kernel.
 
-The combined notebook runs the whole project from the raw data. To go through it stage by stage, run notebooks 01 to 07 in order, because some of them use files saved by earlier ones.
+The final notebook runs the whole Decision Tree part from the raw data. To go through it stage by stage, run notebooks 01 to 07 in order, because some of them use files saved by earlier ones. For the second algorithm, open `notebook_regression/regression_comparison.ipynb`. For the third, open `notebook_random_forest/random_forest_comparison.ipynb`. Both also run on their own from the raw data. The Random Forest notebook takes one to two minutes.
 
 ## Repository Structure
 
 ```text
-├── data/               # Raw datasets and processed files
-├── docs/               # Project planning
-├── notebooks/          # Analysis notebooks
-├── outputs/            # Figures and result tables
-├── report/             # Written report
-├── .python-version     # Python version used by uv (3.12)
-├── CONTRIBUTING.md     # Git workflow for the team
-├── pyproject.toml      # Project details and dependencies
-├── requirements.txt    # Dependencies for pip
-└── uv.lock             # Exact dependency versions for uv
+├── data/                    # Raw datasets and processed files
+├── docs/                    # Project planning
+├── notebook_decision_tree/  # First algorithm: Decision Tree
+├── notebook_regression/     # Second algorithm: regression
+├── notebook_random_forest/  # Third algorithm: Random Forest
+├── outputs/                 # Figures and result tables
+├── report/                  # Written report
+├── .python-version          # Python version used by uv (3.12)
+├── CONTRIBUTING.md          # Git workflow for the team
+├── pyproject.toml           # Project details and dependencies
+├── requirements.txt         # Dependencies for pip
+└── uv.lock                  # Exact dependency versions for uv
 ```
 
 | Notebook | Purpose | Author |
 |----------|---------|--------|
-| [00_final_combined](notebooks/00_final_combined.ipynb) | Complete project in one notebook | Abdulhakim |
-| [01_data_selection](notebooks/01_data_selection.ipynb) | Loads the data and selects the required columns | Abdulhakim |
-| [02_preprocessing](notebooks/02_preprocessing.ipynb) | Cleans the data and removes faulty price series | Fitsum |
-| [03_wfp_integration_validation](notebooks/03_wfp_integration_validation.ipynb) | Compares World Bank prices with WFP prices | Fikir |
-| [04_eda](notebooks/04_eda.ipynb) | Explores price changes, trends and regional volatility | Dagim |
-| [05_features_target_split](notebooks/05_features_target_split.ipynb) | First version of the features, target and split, later refined in notebook 06 | Jabez |
-| [06_decision_tree_model](notebooks/06_decision_tree_model.ipynb) | Trains, improves and tests the Decision Tree | Abdulhakim |
-| [07_evaluation_interpretation](notebooks/07_evaluation_interpretation.ipynb) | Interprets the model and its results by crop and region | Fitsum |
+| [decision_tree_final_notebook](notebook_decision_tree/decision_tree_final_notebook.ipynb) | Complete Decision Tree project in one notebook | Abdulhakim |
+| [01_data_selection](notebook_decision_tree/01_data_selection.ipynb) | Loads the data and selects the required columns | Abdulhakim |
+| [02_preprocessing](notebook_decision_tree/02_preprocessing.ipynb) | Cleans the data and removes faulty price series | Fitsum |
+| [03_wfp_integration_validation](notebook_decision_tree/03_wfp_integration_validation.ipynb) | Compares World Bank prices with WFP prices | Fikir |
+| [04_eda](notebook_decision_tree/04_eda.ipynb) | Explores price changes, trends and regional volatility | Dagim |
+| [05_features_target_split](notebook_decision_tree/05_features_target_split.ipynb) | First version of the features, target and split, later refined in notebook 06 | Jabez |
+| [06_decision_tree_model](notebook_decision_tree/06_decision_tree_model.ipynb) | Trains, improves and tests the Decision Tree | Abdulhakim |
+| [07_evaluation_interpretation](notebook_decision_tree/07_evaluation_interpretation.ipynb) | Interprets the model and its results by crop and region | Fitsum |
+| [regression_comparison](notebook_regression/regression_comparison.ipynb) | Tests logistic and linear regression and compares them with the Decision Tree | Abdulhakim |
+| [random_forest_comparison](notebook_random_forest/random_forest_comparison.ipynb) | Tests a Random Forest with more features and compares it with the Decision Tree | Abdulhakim |
 
 ## Data Sources
 
@@ -110,9 +114,9 @@ The project follows the stages of the Knowledge Discovery in Databases (KDD) pro
 2. **Preprocessing.** We removed the national average rows, corrected the region of one market and reshaped the data to one row per crop, market and month. We also removed the wheat series of 84 markets with impossible price jumps, most likely caused by a change of unit from 1 kg to 100 kg. The cleaned dataset has 103,248 rows.
 3. **Validation.** We matched 8,944 World Bank prices with WFP prices for the same crop, market and month. Correlations range from 0.86 (sorghum) to 0.99 (maize). About 90% of the matched maize prices are identical in both datasets, so the maize comparison is not fully independent.
 4. **Exploratory analysis.** Teff is the least volatile crop. Prices are most volatile in Gambela, Benishangul Gumuz and Afar, and most stable in Amhara and Addis Ababa.
-5. **Feature engineering.** We built five features, all known before the month being predicted (see below).
-6. **Modeling.** We trained a Decision Tree on 2008-2023 (82,944 rows) and tested it on 2024-2026 (15,120 rows).
-7. **Evaluation.** We compared the model with its first version, a simple persistence rule and random guessing.
+5. **Feature engineering.** We built five main features, and 15 more for the Random Forest. All are known before the month being predicted (see below).
+6. **Modeling.** We trained a Decision Tree first, then logistic and linear regression as a second algorithm, and a Random Forest as a third. All were trained on 2008-2023 (82,944 rows) and tested on 2024-2026 (15,120 rows).
+7. **Evaluation.** We compared the Decision Tree with its first version, a simple persistence rule and random guessing, and then with regression and the Random Forest.
 
 ### Features
 
@@ -124,15 +128,21 @@ The project follows the stages of the Knowledge Discovery in Databases (KDD) pro
 | `region_avg_change` | Average price change of the same crop across the region this month |
 | `target_month` | Calendar month being predicted, to capture seasonality |
 
+The Decision Tree and regression use these five features. The Random Forest also uses 15 new ones and a marker for each crop, 24 in total. The new features describe earlier price changes, how much a price usually jumps, recent highs and lows, the national price change, the price compared with the region, and the other crops in the same market.
+
 ### Model Design
 
-- **Algorithm:** a Decision Tree with a maximum depth of 4, at least 100 samples per leaf and balanced class weights. We chose it because its rules can be read and explained.
+- **First algorithm:** a Decision Tree with a maximum depth of 4, at least 100 samples per leaf and balanced class weights. We chose it because its rules can be read and explained.
+- **Second algorithm:** regression. Logistic regression (balanced class weights) predicts whether a spike will follow. Linear regression predicts the size of the price change, and it warns when that is above the spike threshold of the crop.
+- **Third algorithm:** a Random Forest of 300 trees that vote together, with at least 50 samples per leaf and balanced class weights.
 - **Leakage control:** the test period is always later than the training period, and the spike thresholds were calculated from the training years only.
-- **Warning cutoff:** the model warns when its spike score is about 0.30 or higher, instead of the usual 0.50. We selected this value on 2021-2023 data as the highest cutoff that caught at least 90% of spikes, because a missed spike is more costly than a false alarm.
+- **Warning cutoff:** the Decision Tree warns when its spike score is about 0.30 or higher, instead of the usual 0.50. We selected this value on 2021-2023 data as the highest cutoff that caught at least 90% of spikes, because a missed spike is more costly than a false alarm. The cutoffs of logistic regression (0.39) and the Random Forest (0.31) were selected in the same way.
 
 ## Results
 
 Only 5.7% of test rows are spikes, so accuracy is misleading. A model that never warns would score about 94%. We therefore focus on recall (the share of spikes caught) and precision (the share of warnings that were correct).
+
+### First algorithm: Decision Tree
 
 | Model | Recall | Precision | F1 | Accuracy | Rows flagged |
 |-------|--------|-----------|----|----------|--------------|
@@ -145,7 +155,34 @@ Only 5.7% of test rows are spikes, so accuracy is misleading. A model that never
 - **Main predictors:** the regional average price change (55% of feature importance) and the calendar month (28%).
 - **By crop:** recall is highest for sorghum and maize (both 65%), followed by wheat (59%) and teff (38%).
 
-The full comparison is in [model_results.csv](outputs/model_results.csv), the results by crop and region are in [outputs/tables/](outputs/tables/), and all charts are in [outputs/figures/](outputs/figures/).
+### Second algorithm: regression
+
+We used regression to check if a different algorithm improves the results. It did not.
+
+| Algorithm | Spikes caught (of 866) | Recall | Precision | False alarms | Rows flagged | ROC-AUC |
+|-----------|------------------------|--------|-----------|--------------|--------------|---------|
+| **Decision Tree** | 501 | **57.9%** | 6.7% | 6,995 | 49.6% | 0.577 |
+| Logistic regression | 496 | 57.3% | 6.2% | 7,546 | 53.2% | 0.548 |
+| Linear regression | 1 | 0.1% | 10.0% | 9 | 0.1% | 0.514 |
+
+- **Logistic regression** is close to the Decision Tree, but it catches slightly fewer spikes and gives more false alarms.
+- **Linear regression** does not suit this problem. It almost always predicts a small change, so it almost never warns.
+
+### Third algorithm: Random Forest
+
+We used a Random Forest to check if a stronger model improves the results. It did, on every measure.
+
+| Algorithm | Spikes caught (of 866) | Recall | Precision | False alarms | Rows flagged | ROC-AUC |
+|-----------|------------------------|--------|-----------|--------------|--------------|---------|
+| Decision Tree (5 features) | 501 | 57.9% | 6.7% | 6,995 | 49.6% | 0.577 |
+| **Random Forest** (24 features) | 595 | **68.7%** | 8.1% | 6,742 | 48.5% | 0.644 |
+
+- **Source of the improvement:** both the algorithm and the new features help. With the same five features, the Random Forest reaches a ROC-AUC of 0.605. With all 24 features, the Decision Tree reaches 0.608.
+- **Main predictors:** the national price change of the crop and the calendar month.
+- **By crop:** recall rises to 80% for maize, 77% for sorghum and 74% for wheat, but only to 40% for teff.
+- **Our choice:** the Random Forest is the most accurate, but we keep the Decision Tree as the main model. It asks at most four questions, so each warning can be explained, while the forest combines 300 trees.
+
+The Decision Tree and baseline scores are in [model_results.csv](outputs/model_results.csv), the Random Forest scores are in [random_forest_results.csv](outputs/random_forest_results.csv), the Decision Tree results by crop and region are in [outputs/tables/](outputs/tables/), and all charts are in [outputs/figures/](outputs/figures/).
 
 ## Limitations
 
@@ -159,7 +196,7 @@ The full comparison is in [model_results.csv](outputs/model_results.csv), the re
 
 - Add conflict, rainfall and exchange rate data.
 - Recover the removed wheat series by correcting their units.
-- Compare the Decision Tree with random forest and gradient boosting.
+- Test gradient boosting, and find a way to explain the warnings of the Random Forest.
 - Test warnings two to three months ahead.
 - Build an SMS warning service and a simple dashboard, and test them with real users.
 

@@ -1,10 +1,10 @@
 # 4. Implementation and Results
 
-This section explains how we built the Decision Tree and what it achieved on years it had never seen. It covers the tools and workflow (4.1–4.2), the modelling data, features and spike label (4.3–4.5), the time split and our protection against data leakage (4.6–4.7), the model and its warning cutoff (4.8–4.9), and the results (4.10–4.14). Data cleaning and exploration are described in Section 3. Insights, recommendations and limitations are in Sections 5 and 6.
+This section explains how we built our models and what they achieved on years they had never seen. We used three algorithms: a Decision Tree first, and then regression and a Random Forest, to check if the results improve. It covers the tools and workflow (4.1–4.2), the modelling data, features and spike label (4.3–4.5), the time split and our protection against data leakage (4.6–4.7), the algorithms and the warning cutoff (4.8–4.9), and the results (4.10–4.14). Data cleaning and exploration are described in Section 3. Insights, recommendations and limitations are in Sections 5 and 6.
 
 ## 4.1 How the work is organised
 
-The project is split into small notebooks, one per stage, and one combined notebook that runs the whole pipeline from the raw files. Each notebook has an owner.
+The project is split into small notebooks, one per stage, and one combined notebook that runs the whole Decision Tree pipeline from the raw files. The second algorithm, regression, has its own notebook in `notebook_regression/`, and the third, the Random Forest, in `notebook_random_forest/`. Each notebook has an owner.
 
 | Notebook | Owner | What it does | What it saves |
 |---|---|---|---|
@@ -15,15 +15,17 @@ The project is split into small notebooks, one per stage, and one combined noteb
 | `05_features_target_split` | Jabez | First, simpler version of the features, target and split (not used by the final model) | `data/processed/05_features_target.csv`, `05_train.csv`, `05_test.csv` |
 | `06_decision_tree_model` | Abdulhakim | Builds the final features and label, splits by time, trains and improves the tree, tests it | `outputs/model_results.csv`, `results_by_crop.csv`, `results_by_region.csv`; figures `06_confusion_matrix.png`, `06_decision_tree.png`, `06_feature_importance.png` |
 | `07_evaluation_interpretation` | Fitsum | Rebuilds the tree, draws the full tree, explains the results by crop and by region | Figure `07_decision_tree_full.png`; `outputs/tables/results_by_commodity.csv`, `results_by_region.csv` |
-| `00_final_combined` | Abdulhakim | Joins notebooks 01 to 07 into one notebook that runs on its own from the raw files | – |
+| `decision_tree_final_notebook` | Abdulhakim | Joins notebooks 01 to 07 into one notebook that runs on its own from the raw files | – |
+| `regression_comparison` | Abdulhakim | Second algorithm: tests logistic and linear regression and compares them with the tree on the same data and split | Figure `regression_comparison.png` |
+| `random_forest_comparison` | Abdulhakim | Third algorithm: tests a Random Forest with more features and compares it with the tree on the same data and split | `outputs/random_forest_results.csv`, `random_forest_by_crop.csv`, `random_forest_feature_check.csv`; figures `random_forest_confusion_matrices.png`, `random_forest_feature_importance.png` |
 
 Notebooks 03, 04, 05 and 07 read the cleaned table saved by notebook 02. Notebook 06 does not depend on the other notebooks: it reads the raw RTFP file and repeats the cleaning with the same rules, so it also runs when the others are not finished. Notebook 05 is an earlier version. It uses three lagged features, a fixed 10% spike line and an 80/20 split by date. The final model uses the version in notebook 06, because each crop needs its own spike line (Section 4.5).
 
 ## 4.2 Tools and team workflow
 
-We used Python with pandas and NumPy for the data, scikit-learn for the Decision Tree and the metrics, matplotlib for the charts, and Jupyter notebooks (in VS Code). The packages are listed in `requirements.txt` (the versions are not pinned). The environment can be created with `uv` or with a normal `venv` and `pip`, as described in the README.
+We used Python with pandas and NumPy for the data, scikit-learn for the Decision Tree, regression, the Random Forest and the metrics, matplotlib for the charts, and Jupyter notebooks (in VS Code). The packages are listed in `requirements.txt` (the versions are not pinned). The environment can be created with `uv` or with a normal `venv` and `pip`, as described in the README.
 
-The code is shared through Git and GitHub. Each team member works on their own branch, pushes it, and opens a pull request. The team lead reviews and merges it (see `CONTRIBUTING.md`). The raw data files are never edited: every cleaned result is written as a new file in `data/processed/`. The Decision Tree uses `random_state=42`, so a rerun gives the same result.
+The code is shared through Git and GitHub. Each team member works on their own branch, pushes it, and opens a pull request. The team lead reviews and merges it (see `CONTRIBUTING.md`). The raw data files are never edited: every cleaned result is written as a new file in `data/processed/`. The Decision Tree and the Random Forest use `random_state=42`, so a rerun gives the same result.
 
 ## 4.3 Data used for the model
 
@@ -42,7 +44,7 @@ To check the World Bank prices we compared them with the WFP prices for the same
 
 ## 4.4 Features
 
-The model uses five features. The first three describe the recent price of one crop in one market, calculated separately for each market and crop. The last two were added later to improve the tree. All five use only information that is known before the month we predict.
+The Decision Tree and regression use five features. The first three describe the recent price of one crop in one market, calculated separately for each market and crop. The last two were added later to improve the tree. All five use only information that is known before the month we predict.
 
 | Feature | How it is calculated | What it tells the model |
 |---|---|---|
@@ -53,6 +55,20 @@ The model uses five features. The first three describe the recent price of one c
 | `target_month` | The calendar month we are predicting (1 to 12) | Does the season matter? |
 
 The first four features are percentages and ratios, so they do not depend on the unit, the currency scale or the price level. This makes markets and crops comparable.
+
+The Random Forest uses these five features and 19 more, 24 in total. They come from the same price data, and they also use only the current and earlier months.
+
+| New features | What they tell the model |
+|---|---|
+| `change_1m_ago`, `change_2m_ago`, `change_3m_ago`, `change_5m_ago` | What did the price do in earlier months? |
+| `change_last_year` | What did the price do in the same season last year? |
+| `volatility_6m`, `volatility_12m` | Does this price usually jump a lot? |
+| `price_vs_6m_high`, `price_vs_12m_low` | Is the price near its recent high or low? |
+| `national_change`, `national_change_3m` | Is this crop rising in the whole country? |
+| `region_change_1m_ago` | Was the region already rising last month? |
+| `price_vs_region`, `price_vs_region_12m` | Is this market more expensive than its neighbours, and is that new? |
+| `other_crops_change` | Are the other crops in this market rising too? |
+| `is_maize`, `is_teff_fao`, `is_wheat`, `is_sorghum` | Which crop is it? |
 
 ## 4.5 The prediction target
 
@@ -96,9 +112,11 @@ Data leakage means that information from the future or from the test set slips i
 | 7 | Tuning on the test set | The tree settings were fixed in advance. The warning cutoff was chosen on 2021–2023 (Section 4.9) and not on the test years |
 | 8 | A misleading metric | We report several metrics and compare with baselines, not accuracy alone |
 
-**An honest remark.** The tree settings were not tuned. But the final model was chosen after we compared several versions on the test years, so the reported recall of 57.9% may be slightly optimistic.
+**An honest remark.** The tree settings were not tuned. But the final model was chosen after we compared several versions on the test years, so the reported recall of 57.9% may be slightly optimistic. The same is true for the Random Forest and its 68.7%.
 
-## 4.8 The algorithm: Decision Tree
+## 4.8 The algorithms: Decision Tree, regression and Random Forest
+
+Our first algorithm is a Decision Tree. Our second is regression and our third is a Random Forest. Both are described at the end of this section.
 
 A Decision Tree asks a chain of yes/no questions about the features, for example "Is the average price change across the region above 4.08%?". Each answer sends the row down a branch until it reaches a final box (a leaf). We trained **one** tree with settings chosen in advance:
 
@@ -114,10 +132,27 @@ A Decision Tree asks a chain of yes/no questions about the features, for example
 
 | Algorithm | Strength | Weakness for this project | Verdict |
 |---|---|---|---|
-| Decision Tree | Readable rules, no scaling, fast | Over-fits unless depth and leaf size are limited (we limit both) | **Chosen** |
-| Logistic regression | Simple, gives probabilities | Only linear patterns | Good alternative |
-| Random forest, gradient boosting | Often more accurate | Hundreds of trees or boosting steps, hard to explain | Future work |
+| Decision Tree | Readable rules, no scaling, fast | Over-fits unless depth and leaf size are limited (we limit both) | **Chosen as main model** |
+| Logistic regression | Simple, gives probabilities | Only linear patterns | **Tested as our second algorithm** (Section 4.11) |
+| Random Forest | More accurate, less sensitive to a single tree | 300 trees, hard to explain | **Tested as our third algorithm**, best results (Section 4.11) |
+| Gradient boosting | Often more accurate | Hundreds of boosting steps, hard to explain | Future work |
 | k-nearest neighbours, SVM, neural network | Flexible | Slow at this size, need scaling or tuning, no explanation | Not suitable |
+
+**The second algorithm: regression.** We used regression to check if a different algorithm improves the results. We tested two types, with the same five features and the same time split as the tree. The features are first put on the same scale, which the tree does not need.
+
+- **Logistic regression** gives a spike score between 0 and 1, like the tree. It also uses balanced class weights.
+- **Linear regression** predicts how much the price will change next month, in percent. It warns when the predicted change is above the crop's spike line.
+
+**The third algorithm: Random Forest.** We used a Random Forest to check if a stronger model improves the results. It trains many trees, each on a slightly different part of the data, and lets them vote. One tree can be wrong, but many trees together are usually better. It uses the 24 features in Section 4.4.
+
+| Setting | Value | Why |
+|---|---|---|
+| `n_estimators` | 300 | The number of trees that vote |
+| `min_samples_leaf` | 50 | No tiny, unreliable rules |
+| `max_features` | `"sqrt"` | Each question looks at only a few features, so the trees differ from each other |
+| `class_weight` | `"balanced"` | Spikes are rare, so they get more attention |
+| `random_state` | 42 | The same result on every run |
+| Warning cutoff | 0.308 | Chosen in the same way as for the tree (Section 4.9) |
 
 ## 4.9 The warning cutoff and how we improved the model
 
@@ -181,13 +216,59 @@ How to read the results:
 - ROC-AUC, which does not depend on the cutoff, moved only from 0.559 to 0.577. The new tree does not rank months much better than the first one. It mainly works at a different balance between recall and false alarms.
 - Accuracy (51.3%) says almost nothing here, because it is close to the 50.4% of random guessing.
 
+### Second algorithm: did regression improve the results?
+
+We tested regression on the same 15,120 test rows as the tree. Logistic regression gets its cutoff in the same way as the tree: the highest one that catches at least 90% of the spikes in 2021–2023, which is 0.393. **Regression did not improve the results.**
+
+| Method | Spikes caught (of 866) | Recall | False alarms | Precision | Months flagged | ROC-AUC |
+|---|---|---|---|---|---|---|
+| **Decision Tree** | 501 | **0.579** | 6,995 | 0.067 | 49.6% | 0.577 |
+| Logistic regression | 496 | 0.573 | 7,546 | 0.062 | 53.2% | 0.548 |
+| Linear regression | 1 | 0.001 | 9 | 0.100 | 0.1% | 0.514 |
+
+- **Logistic regression is almost as good as the tree.** It catches 5 fewer spikes and gives 551 more false alarms. The difference is small, so we keep the tree mainly because its rules are easier to explain.
+- **Linear regression does not suit this problem.** It almost always predicts a small change, so it rarely reaches the spike line. Its average error (4.45 percentage points) is no better than assuming that the price will not change (4.38).
+
+The chart is saved as `outputs/figures/regression_comparison.png`.
+
+### Third algorithm: did the Random Forest improve the results?
+
+We tested the Random Forest on the same 15,120 test rows. **It improved every measure**, but most of its warnings are still false alarms.
+
+| Method | Spikes caught (of 866) | Recall | False alarms | Precision | F1 | Accuracy | Months flagged | ROC-AUC |
+|---|---|---|---|---|---|---|---|---|
+| Decision Tree (5 features) | 501 | 0.579 | 6,995 | 0.067 | 0.120 | 0.513 | 49.6% | 0.577 |
+| **Random Forest (24 features)** | 595 | **0.687** | 6,742 | 0.081 | 0.145 | 0.536 | 48.5% | 0.644 |
+
+![Confusion matrices of the Decision Tree and the Random Forest](../outputs/figures/random_forest_confusion_matrices.png)
+
+*Figure 4.2. Confusion matrices of the Decision Tree and the Random Forest on the test years 2024–2026.*
+
+- **It catches 94 more spikes with 253 fewer false alarms.** A month with a warning is about 1.42 times as likely to be followed by a spike as an average month. For the tree this is 1.17 times.
+- **Precision is still low.** About 92% of the warnings are false alarms.
+- **It helps most for wheat, maize and sorghum.** Recall rises to 0.796 for maize, 0.768 for sorghum and 0.745 for wheat. Teff stays the hardest crop (0.397, against 0.377 for the tree).
+- **National prices matter most.** The most important features are `national_change` (0.158), `target_month` (0.138) and `national_change_3m` (0.137). The chart is saved as `outputs/figures/random_forest_feature_importance.png`.
+
+**Is it the algorithm or the new features?** The forest has more features than the tree, so two things changed at the same time. To separate them, we trained both algorithms with both sets of features. Each model got its own cutoff in the same way.
+
+| Algorithm | Features | Spikes caught | False alarms | Recall | Precision | Months flagged | ROC-AUC |
+|---|---|---|---|---|---|---|---|
+| Decision Tree | 5 | 501 | 6,995 | 0.579 | 0.067 | 49.6% | 0.577 |
+| Decision Tree | 24 | 485 | 5,668 | 0.560 | 0.079 | 40.7% | 0.608 |
+| Random Forest | 5 | 611 | 8,428 | 0.706 | 0.068 | 59.8% | 0.605 |
+| Random Forest | 24 | 595 | 6,742 | 0.687 | 0.081 | 48.5% | 0.644 |
+
+Both help by about the same amount. ROC-AUC rises by about 0.03 with the new algorithm alone or the new features alone, and by 0.067 with both. Recall alone would be misleading here: the forest with five features catches the most spikes, but only because it warns in 59.8% of months.
+
+**Why the Decision Tree is still our main model.** The tree asks at most four questions, so we can show a user the reason for each warning. The forest combines 300 trees, so its warnings are much harder to explain. If only accuracy mattered, we would choose the Random Forest.
+
 ## 4.12 What the tree learned
 
 The full tree has depth 4 and 16 leaves. At the 0.30 cutoff, 13 of the 16 leaves give a warning, which is why the tree warns in about half of all months. The class labels in the drawings and rules use the normal 0.50 cutoff, so some boxes marked "No spike" still give a warning.
 
 ![Top two levels of the Decision Tree](../outputs/figures/06_decision_tree.png)
 
-*Figure 4.2. The top two levels of the final tree. The full tree is saved as `outputs/figures/07_decision_tree_full.png`.*
+*Figure 4.3. The top two levels of the final tree. The full tree is saved as `outputs/figures/07_decision_tree_full.png`.*
 
 **The first question is about the region.** The tree first asks whether the average price change of the same crop across the region is above **4.08%** this month. Above that line it leans towards "spike", at or below it towards "no spike". Both branches then ask about the calendar month, with the cut between August and September. In the training years, a row with a regional average above 4.08% was followed by a spike 21.4% of the time, against 5.9% for all other rows. In the test years the same rule gives 8.5% against 5.1%: the direction is the same, but the effect is much weaker.
 
@@ -203,7 +284,7 @@ The full tree has depth 4 and 16 leaves. At the 0.30 cutoff, 13 of the 16 leaves
 
 ![Feature importance of the Decision Tree](../outputs/figures/06_feature_importance.png)
 
-*Figure 4.3. Feature importance of the final tree.*
+*Figure 4.4. Feature importance of the final tree.*
 
 The two added features carry 83% of the importance. In the first version the 3-month average change was the strongest feature; the final tree does not use it at all, because the regional average gives a stronger signal.
 
@@ -211,7 +292,7 @@ The two added features carry 83% of the importance. In the first version the 3-m
 
 ## 4.13 Results by crop and by region
 
-We split the test results by crop and by region to see where the tree works and where it does not.
+We split the test results of the Decision Tree by crop and by region to see where the tree works and where it does not.
 
 | Crop | Test rows | Real spikes | Recall | F1 |
 |---|---|---|---|---|
@@ -244,9 +325,11 @@ Tigray and Oromia have the most real spikes. Among the regions with at least 20 
 >
 > **The gain is modest.** The tree ranks months only a little better than chance (ROC-AUC 0.577). Most of the higher recall comes from accepting more warnings, not from a better model.
 >
+> **Other algorithms helped only partly.** Regression did not improve the results. The Random Forest did (68.7% recall, ROC-AUC 0.644), partly because of the algorithm and partly because of the new features. But even its warnings are false alarms 92% of the time. This suggests that past prices alone give only a weak signal.
+>
 > **Read the numbers with care.** The test years have fewer spikes than the training years and only 866 spikes in total, and the final version was chosen after we looked at test results for several versions. The recall may be slightly optimistic.
 >
-> **Teff is a weak spot** (37.7% recall), and results for regions with fewer than 20 real spikes are not reliable.
+> **Teff is a weak spot** (37.7% recall with the tree and 39.7% with the Random Forest), and results for regions with fewer than 20 real spikes are not reliable.
 
 ## 4.15 Files produced
 
@@ -255,5 +338,9 @@ Tigray and Oromia have the most real spikes. Among the regions with at least 20 
 | `outputs/model_results.csv` | Scores of the tree and the baselines (table in 4.11) | Notebook 06 |
 | `outputs/results_by_crop.csv`, `outputs/results_by_region.csv` | Real spikes, recall and F1 by crop and by region | Notebook 06 |
 | `outputs/tables/results_by_commodity.csv`, `outputs/tables/results_by_region.csv` | The same tables with the number of test rows (4.13) | Notebook 07 |
-| `outputs/figures/06_confusion_matrix.png`, `06_decision_tree.png`, `06_feature_importance.png` | Figures 4.1 to 4.3 | Notebook 06 |
+| `outputs/figures/06_confusion_matrix.png`, `06_decision_tree.png`, `06_feature_importance.png` | Figures 4.1, 4.3 and 4.4 | Notebook 06 |
 | `outputs/figures/07_decision_tree_full.png` | The full tree | Notebook 07 |
+| `outputs/figures/regression_comparison.png` | Decision Tree and regression compared (4.11) | Notebook `regression_comparison` |
+| `outputs/random_forest_results.csv`, `outputs/random_forest_by_crop.csv` | Scores of the Random Forest and the tree, in total and by crop (4.11) | Notebook `random_forest_comparison` |
+| `outputs/random_forest_feature_check.csv` | Both algorithms with 5 and 24 features (4.11) | Notebook `random_forest_comparison` |
+| `outputs/figures/random_forest_confusion_matrices.png`, `random_forest_feature_importance.png` | Figure 4.2 and the importance chart of the forest | Notebook `random_forest_comparison` |
