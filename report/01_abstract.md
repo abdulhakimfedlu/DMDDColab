@@ -1,6 +1,6 @@
 # 1. Abstract
 
-Sudden increases in food prices make it harder for families to afford food. This project tests whether past prices can warn us, one month ahead, that the price of a staple crop will spike in an Ethiopian market. We studied maize, teff, wheat and sorghum, using World Bank monthly prices from January 2007 to November 2026. We call an increase a spike when it is among the largest 10% of monthly increases for that crop.
+Sudden increases in food prices make it harder for families to afford food. This project tests whether past prices can warn us, one month ahead, that the price of a staple crop will spike in an Ethiopian market. We studied maize, teff, wheat and sorghum, using World Bank monthly prices from January 2007 to November 2026. For each crop, we define a spike using the 90th percentile of monthly increases in the 2008–2023 training period, then apply that threshold unchanged to later months.
 
 We cleaned the data and compared it with 8,944 matching prices from the World Food Programme. The two sources broadly agree, with correlations from 0.86 to 0.99. We then trained a Decision Tree with five features on the years 2008–2023 and tested it on 2024–2026.
 
