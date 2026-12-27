@@ -44,7 +44,7 @@ cd DMDDColab
 uv sync
 ```
 
-This creates a `.venv` folder with all the dependencies. If you do not have a suitable Python version, uv downloads one.
+This creates a `.venv` folder with Python 3.12 and all the dependencies. If you do not have Python 3.12, uv downloads it.
 
 **Option B: pip.** This installs the latest package versions instead of the locked ones.
 
@@ -74,6 +74,7 @@ The combined notebook runs the whole project from the raw data. To go through it
 ├── notebooks/          # Analysis notebooks
 ├── outputs/            # Figures and result tables
 ├── report/             # Written report
+├── .python-version     # Python version used by uv (3.12)
 ├── CONTRIBUTING.md     # Git workflow for the team
 ├── pyproject.toml      # Project details and dependencies
 ├── requirements.txt    # Dependencies for pip
