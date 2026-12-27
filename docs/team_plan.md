@@ -8,13 +8,20 @@ This file shows who did what and when. Dates are taken from the Git history.
 
 ## Summary by member
 
-| Member | Notebooks | Report sections | Other work |
-|--------|-----------|-----------------|------------|
-| Abdulhakim Fedlu (Lead) | 01 Data selection, 06 Decision Tree model, 00 Final combined | 05 Insights and recommendations, 06 Limitations and next steps | Repository setup, raw datasets, README files, Git workflow guide, merging pull requests |
-| Fitsum Birhanu | 02 Preprocessing, 07 Evaluation and interpretation | 04 Implementation and results | |
-| Fikir Samuel | 03 WFP integration and validation | 01 Abstract, 02 Introduction and literature review, References | |
-| Dagim Bireda | 04 Exploratory data analysis | 03 EDA and data preparation | |
-| Jabez Shiferaw | 05 Features, target and train/test split | | Processed datasets (cleaned data, features, train and test files) |
+| Member                  | Area       | Work done                                                      |
+|-------------------------|------------|----------------------------------------------------------------|
+| Abdulhakim Fedlu (Lead) | Notebooks  | 01 Data selection, 06 Decision Tree model, 00 Final combined   |
+| Abdulhakim Fedlu (Lead) | Report     | 05 Insights and recommendations, 06 Limitations and next steps |
+| Abdulhakim Fedlu (Lead) | Repository | Setup, README files, Git workflow guide, merging pull requests |
+| Abdulhakim Fedlu (Lead) | Data       | Raw datasets                                                   |
+| Fitsum Birhanu          | Notebooks  | 02 Preprocessing, 07 Evaluation and interpretation             |
+| Fitsum Birhanu          | Report     | 04 Implementation and results                                  |
+| Fikir Samuel            | Notebooks  | 03 WFP integration and validation                              |
+| Fikir Samuel            | Report     | 01 Abstract, 02 Introduction and literature review, References |
+| Dagim Bireda            | Notebooks  | 04 Exploratory data analysis                                   |
+| Dagim Bireda            | Report     | 03 EDA and data preparation                                    |
+| Jabez Shiferaw          | Notebooks  | 05 Features, target and train/test split; updates to 02 and 04 |
+| Jabez Shiferaw          | Data       | Processed datasets (cleaned data, features, train and test)    |
 
 ## Timeline
 
@@ -36,6 +43,3 @@ All dates are in December 2026.
 | 26 | Fikir | Report sections 01 and 02, and the references |
 | 26 | Dagim | Report section 03: EDA and data preparation |
 | 26 | Abdulhakim | Report sections 05 and 06, and small corrections to sections 01, 02 and the references |
-
-
-t

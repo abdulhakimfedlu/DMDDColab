@@ -1,17 +1,23 @@
-Limitations Of This Pro
-The biggest limitation: the political situation of Ethiopia
+# 5. Insights and Recommendations
 
-The biggest limitation of this project is the political situation of our country. Ethiopia has experienced war and conflict in different regions, and food prices are highly influenced by these events. The war in Tigray lasted from 2020 to 2022. In 2026, the Famine Early Warning Systems Network still reported fighting in Amhara and Oromia that disrupted trade and markets (FEWS NET, 2026a, 2026b).
+This section explains what our results mean in practice and how we suggest using them. The numbers come from Sections 3 and 4.
 
-Conflict can close a road, stop trucks, empty a market or force people to leave their farms. Prices can then change within days. Our application currently cannot consider this, because it sees only past prices. When and where a conflict will start, and how long it will last, cannot be determined reliably by any person or any machine.
+## 5.1 Insights
 
-For example, suppose maize in a town has been stable for a year, so the model says "no spike". The next week fighting closes the main road and the price rises by 30%. The model followed its rules correctly, but the cause was outside the data. For this reason, no alarm does not mean that a market is safe, and reports from people on the ground must come first.
+- **Past prices give a weak but real signal.** The model caught 57.9% of the price spikes in 2024–2026, against 49.2% for random guessing with a similar number of warnings. This is better than chance.
+- **The region matters more than the single market.** The average price change of the same crop across the region is the strongest feature (55% of the importance). When a crop becomes more expensive across a region, its markets are more likely to see a spike next month.
+- **The season matters.** The calendar month is the second strongest feature (28%). In the training years, spikes were more common when the predicted month was March to August than when it was September to December.
+- **Crops behave differently.** The model works best for sorghum and maize (about 65% of spikes caught) and worst for teff (38%). Teff prices are the most stable, so there is less for the model to detect.
+- **Some regions are less stable than others.** Prices change most in Gambela, Benishangul Gumuz and Afar, and least in Amhara and Addis Ababa.
 
-Other limitations
 
+## 5.2 Recommendations
 
-Possible optimism. We compared several versions on the test years before choosing the final one, so the recall of 57.9% may be slightly high.
-Other causes are missing. Policy decisions, exchange rates, fuel shortages and weather are not in the data.
-Estimated prices. Part of the World Bank data is estimated, and prices are not adjusted for inflation.
-Fewer wheat markets. Only 45 of 129 remain after cleaning.
-Our own spike definition. We chose the top 10% of monthly increases. Another choice would give different results.
+1. **Use the model as a first check only.** A warning should lead to a closer look at a market, not directly to a decision to buy, sell or send aid.
+2. **Confirm each warning with people on the ground.** Traders, market monitors and local offices know about road closures, conflict and shortages that the model cannot see.
+3. **Watch the whole region, not one market.** In the training years, a regional average increase above about 4% in one month was the clearest warning sign.
+4. **Pay more attention from March to August.** Spikes were more frequent in these months, so prices should be checked more closely.
+5. **Do not rely on the model alone for teff.** It misses most teff spikes, so teff needs other sources of information.
+6. **Do not treat "no warning" as safe.** The model missed 365 of the 866 real spikes in the test years.
+
+These recommendations are for aid agencies, government offices and traders who follow cereal prices. The limits of the model are described in Section 6.
