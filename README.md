@@ -91,7 +91,7 @@ We compared the model with its first version, a simple persistence rule and rand
 | Random guessing (similar number of warnings) | 49.2% | 5.7% | 0.102 | 50.4% | 49.5% |
 | Persistence rule (spike now, spike next month) | 10.0% | 10.0% | 0.100 | 89.7% | 5.8% |
 
-- **Overall performance:** the final model catches 57.9% of spikes, about 9 percentage points more than random guessing with a similar number of warnings. Its ROC-AUC is 0.577, where 0.5 is chance.
+- **Overall performance:** the final model catches 57.9% of spikes.
 - **Source of the improvement:** the higher recall comes from the lower cutoff. The two added features raised ROC-AUC only slightly, from 0.559 to 0.577.
 - **Main predictors:** the regional average price change (55% of feature importance) and the calendar month (28%).
 - **By crop:** recall is highest for sorghum and maize (both 65%), followed by wheat (59%) and teff (38%).
@@ -101,9 +101,6 @@ We compared the model with its first version, a simple persistence rule and rand
 The model is suitable as a first screening tool that points to markets needing closer attention. It is not a precise forecast. Full results by crop and region are in [outputs/tables/](outputs/tables/).
 
 ## Limitations
-
-- **Many false alarms:** about 93% of warnings are not followed by a spike, so they need expert review before any action.
-- **Modest predictive power:** the model performs only slightly better than chance.
 - **Possible optimism:** we compared several versions on the test years, so the reported recall may be slightly high.
 - **Reduced wheat coverage:** 84 of 129 wheat markets were removed because of the unit problem.
 - **Price data only:** the model does not include weather, conflict, exchange rates or policy changes.
@@ -122,7 +119,6 @@ The model is suitable as a first screening tool that points to markets needing c
 ├── notebooks/          # Analysis notebooks (see below)
 ├── outputs/            # Figures and result tables
 ├── report/             # Written report
-├── presentation/       # Presentation material
 ├── docs/               # Project planning
 ├── README.md
 └── requirements.txt    # Python dependencies

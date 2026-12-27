@@ -1,7 +1,5 @@
 # References
 
-Everyone adds the real sources they used, in alphabetical order. Do not invent sources.
-
 Abay, K. A., Tafere, K., Berhane, G., Chamberlin, J., & Abay, M. H. (2023). Near-real-time welfare and livelihood impacts of an active war: Evidence from Ethiopia. *Food Policy*, *119*, 102526. https://doi.org/10.1016/j.foodpol.2023.102526
 
 Andrée, B. P. J. (2021). *Estimating food price inflation from partial surveys* (Policy Research Working Paper No. 9886). World Bank. https://doi.org/10.1596/1813-9450-9886
