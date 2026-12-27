@@ -7,7 +7,7 @@ This section explains how we built the Decision Tree and what it achieved on yea
 The project is split into small notebooks, one per stage, and one combined notebook that runs the whole pipeline from the raw files. Each notebook has an owner.
 
 | Notebook | Owner | What it does | What it saves |
-|---|---|---|---|
+|----------|-------|--------------|---------------|
 | `01_data_selection` | Abdulhakim | Loads the World Bank RTFP file and keeps the columns we need | `data/processed/01_rtfp_selected.csv` |
 | `02_preprocessing` | Fitsum | Cleans the data, reshapes it to long format, removes price series with impossible jumps | `data/processed/02_rtfp_long_clean.csv` |
 | `03_wfp_integration_validation` | Fikir | Prepares the WFP data and compares it with the World Bank prices | Figure `02_rtfp_vs_wfp.png` |
@@ -30,7 +30,7 @@ The code is shared through Git and GitHub. Each team member works on their own b
 The model is trained and tested on the World Bank Real-Time Food Prices (RTFP) data only. The WFP files are used for validation, never for training. After preparation (Section 3) the modelling table looks like this:
 
 | Step | Result |
-|---|---|
+|------|--------|
 | RTFP raw file | 31,070 rows × 74 columns, 130 markets, 13 regions, January 2007 to November 2026 |
 | Missing values and duplicate rows | None |
 | Cleaning | 239 "Market Average" rows removed (they are national averages, not markets); Bichena corrected to Amhara |
@@ -45,7 +45,7 @@ To check the World Bank prices we compared them with the WFP prices for the same
 The model uses five features. The first three describe the recent price of one crop in one market, calculated separately for each market and crop. The last two were added later to improve the tree. All five use only information that is known before the month we predict.
 
 | Feature | How it is calculated | What it tells the model |
-|---|---|---|
+|---------|----------------------|-------------------------|
 | `pct_change` | This month's price divided by last month's price, minus 1, in percent | Did the price just jump? |
 | `avg_change_3m` | Average of the last three monthly changes | Is there momentum? |
 | `price_vs_12m_avg` | This month's price divided by the average of the last 12 months | Is the price high or low compared with its own normal? |
@@ -61,12 +61,12 @@ For every row (one market, one crop, one month) the model answers one yes/no que
 - We calculate `next_change`, the price change of the following month, by shifting the monthly change back by one step. Features describe month *t* and the label describes month *t+1*, which is what makes this a prediction.
 - For each crop the spike line is the 90th percentile of `next_change`, calculated on the training years only. A row is labelled a spike (1) if next month's increase is above its crop's line, otherwise 0. A spike is therefore one of the largest 10% of monthly increases of that crop.
 
-| Crop | Spike line (monthly increase) |
-|---|---|
-| Maize | 13.25% |
-| Sorghum | 11.19% |
-| Teff | 7.01% |
-| Wheat | 11.34% |
+| Crop    | Spike line (monthly increase) |
+|---------|-------------------------------|
+| Maize   | 13.25%                        |
+| Sorghum | 11.19%                        |
+| Teff    | 7.01%                         |
+| Wheat   | 11.34%                        |
 
 The lines differ because crops differ in volatility: a 7% jump is unusual for teff, while maize regularly moves more. "Top 10%" is our own choice and not an official definition (see Section 6).
 
@@ -74,10 +74,10 @@ The lines differ because crops differ in volatility: a 7% jump is unusual for te
 
 Because this is a forecasting problem, we split the data by time and never shuffle it.
 
-| Part | Period (predicted month) | Rows | Share of spikes |
-|---|---|---|---|
-| Training | January 2008 to December 2023 | 82,944 | 10.0% |
-| Test | January 2024 to November 2026 | 15,120 | 5.7% (866 spikes) |
+| Part     | Period (predicted month)      | Rows   | Share of spikes   |
+|----------|-------------------------------|--------|-------------------|
+| Training | January 2008 to December 2023 | 82,944 | 10.0%             |
+| Test     | January 2024 to November 2026 | 15,120 | 5.7% (866 spikes) |
 
 The test years contain fewer spikes than the training years, so the test is harder. Prices were calmer in 2024–2026 than in the crisis years the model learned from. Results on the two periods cannot be compared directly.
 
@@ -86,7 +86,7 @@ The test years contain fewer spikes than the training years, so the test is hard
 Data leakage means that information from the future or from the test set slips into training, which makes a model look better than it is. We took these steps:
 
 | # | Risk | What we did |
-|---|---|---|
+|---|------|-------------|
 | 1 | A random split puts future rows in training | Time-based split: train up to 2023, test on 2024–2026 |
 | 2 | Spike lines calculated on all data use test-year information | Spike lines come from training years only and are applied unchanged to the test years |
 | 3 | Features that look ahead | All features use the current and previous months only |
@@ -103,7 +103,7 @@ Data leakage means that information from the future or from the test set slips i
 A Decision Tree asks a chain of yes/no questions about the features, for example "Is the average price change across the region above 4.08%?". Each answer sends the row down a branch until it reaches a final box (a leaf). We trained **one** tree with settings chosen in advance:
 
 | Setting | Value | Why |
-|---|---|---|
+|---------|-------|-----|
 | `max_depth` | 4 | At most four questions in a row, so the tree stays readable and does not memorise the training data |
 | `min_samples_leaf` | 100 | Every final box has at least 100 rows, so there are no tiny, unreliable rules |
 | `class_weight` | `"balanced"` | Spikes are rare, so the tree pays extra attention to them |
@@ -113,7 +113,7 @@ A Decision Tree asks a chain of yes/no questions about the features, for example
 **Why a Decision Tree.** We can show exactly why a warning was raised, which a food-security officer will trust more than a black box. It works with a few numeric features without scaling, handles rare events through class weights, trains in seconds, and fits the course requirement to do one type of analysis clearly.
 
 | Algorithm | Strength | Weakness for this project | Verdict |
-|---|---|---|---|
+|-----------|----------|---------------------------|---------|
 | Decision Tree | Readable rules, no scaling, fast | Over-fits unless depth and leaf size are limited (we limit both) | **Chosen** |
 | Logistic regression | Simple, gives probabilities | Only linear patterns | Good alternative |
 | Random forest, gradient boosting | Often more accurate | Hundreds of trees or boosting steps, hard to explain | Future work |
@@ -125,11 +125,11 @@ The tree gives every month a spike score between 0 and 1. Normally it warns when
 
 Our first tree used three features and the normal cutoff. We kept the algorithm and the tree settings and made two changes:
 
-| Step | Recall | Precision | Months flagged |
-|---|---|---|---|
-| First version: 3 features, cutoff 0.50 | 37.8% | 8.4% | 25.8% |
-| Add the regional average and the calendar month (cutoff 0.50) | 37.4% | 7.9% | 27.0% |
-| Lower the cutoff to 0.30 | **57.9%** | 6.7% | 49.6% |
+|              Step                                             | Recall    | Precision | Months flagged |
+|---------------------------------------------------------------|-----------|-----------|----------------|
+| First version: 3 features, cutoff 0.50                        | 37.8%     | 8.4%      | 25.8%          |
+| Add the regional average and the calendar month (cutoff 0.50) | 37.4%     | 7.9%      | 27.0%          |
+| Lower the cutoff to 0.30                                      | **57.9%** | 6.7%      | 49.6%          |
 
 **The gain comes from the lower cutoff, not from the new features.** With the new features and the normal cutoff the recall did not rise (37.4%). The cutoff moves the tree to a different balance: more warnings, so more real spikes caught, but also more false alarms.
 
@@ -138,7 +138,7 @@ Our first tree used three features and the normal cutoff. We kept the algorithm 
 Spikes are rare (5.7% of test rows), so **accuracy is misleading**: a model that always says "no spike" would be right 94.3% of the time and catch nothing. We use these measures instead:
 
 | Metric | Question it answers |
-|---|---|
+|--------|---------------------|
 | Precision | When the model warns, how often is it a real spike? |
 | Recall | Of all real spikes, how many did the model catch? |
 | F1 | One number that balances precision and recall |
@@ -151,7 +151,7 @@ We compare the tree with three simple methods: the rule "if this month is a spik
 ## 4.11 Test results (2024–2026, unseen years)
 
 | Method | Accuracy | Precision | Recall | F1 | Months flagged |
-|---|---|---|---|---|---|
+|--------|----------|-----------|--------|----|----------------|
 | **Decision Tree (5 features, cutoff 0.30)** | 0.513 | 0.067 | **0.579** | 0.120 | 49.6% |
 | Decision Tree, 5 features, cutoff 0.50 | 0.715 | 0.079 | 0.374 | 0.131 | 27.0% |
 | Decision Tree, first version (3 features, cutoff 0.50) | 0.728 | 0.084 | 0.378 | 0.137 | 25.8% |
@@ -163,10 +163,10 @@ The ROC-AUC of the final tree is **0.577**. The first version had 0.559 and chan
 
 ### Confusion matrix
 
-| | Predicted: no spike | Predicted: spike |
-|---|---|---|
+|                      | Predicted: no spike    | Predicted: spike     |
+|----------------------|------------------------|----------------------|
 | **Actual: no spike** | 7,259 (correctly calm) | 6,995 (false alarms) |
-| **Actual: spike** | 365 (missed spikes) | 501 (caught spikes) |
+| **Actual: spike**    | 365 (missed spikes)    | 501 (caught spikes)  |
 
 ![Confusion matrix of the Decision Tree on the test years](../outputs/figures/06_confusion_matrix.png)
 
@@ -193,13 +193,13 @@ The full tree has depth 4 and 16 leaves. At the 0.30 cutoff, 13 of the 16 leaves
 
 **Feature importance.**
 
-| Feature | Importance |
-|---|---|
-| `region_avg_change` (regional average change) | 0.549 |
-| `target_month` (calendar month) | 0.281 |
-| `price_vs_12m_avg` (price compared with 12-month average) | 0.103 |
-| `pct_change` (latest monthly change) | 0.068 |
-| `avg_change_3m` (3-month average change) | 0.000 |
+| Feature                                                   | Importance |
+|-----------------------------------------------------------|------------|
+| `region_avg_change` (regional average change)             | 0.549      |
+| `target_month` (calendar month)                           | 0.281      |
+| `price_vs_12m_avg` (price compared with 12-month average) | 0.103      |
+| `pct_change` (latest monthly change)                      | 0.068      |
+| `avg_change_3m` (3-month average change)                  | 0.000      |
 
 ![Feature importance of the Decision Tree](../outputs/figures/06_feature_importance.png)
 
@@ -213,28 +213,28 @@ The two added features carry 83% of the importance. In the first version the 3-m
 
 We split the test results by crop and by region to see where the tree works and where it does not.
 
-| Crop | Test rows | Real spikes | Recall | F1 |
-|---|---|---|---|---|
-| Sorghum | 4,515 | 284 | 0.651 | 0.144 |
-| Maize | 4,515 | 284 | 0.648 | 0.137 |
-| Wheat | 1,575 | 94 | 0.585 | 0.125 |
-| Teff | 4,515 | 204 | 0.377 | 0.069 |
+| Crop    | Test rows | Real spikes | Recall | F1    |
+|---------|-----------|-------------|--------|-------|
+| Sorghum | 4,515     | 284         | 0.651  | 0.144 |
+| Maize   | 4,515     | 284         | 0.648  | 0.137 |
+| Wheat   | 1,575     | 94          | 0.585  | 0.125 |
+| Teff    | 4,515     | 204         | 0.377  | 0.069 |
 
 Sorghum and maize are the easiest crops (about 65% recall), wheat follows (58.5%), and teff is the hardest (37.7%). Teff has the fewest spikes (4.5% of its test rows) and the lowest spike line (7.01%). Its prices change in small, steady steps (standard deviation of the monthly change 4.56, against 9.08 for maize), so there is less for the tree to detect. Wheat has fewer test rows because only 45 markets remain after cleaning.
 
-| Region | Real spikes | Recall | |
-|---|---|---|---|
-| Tigray | 210 | 0.667 | |
-| Oromia | 208 | 0.572 | |
-| SNNPR | 118 | 0.678 | |
-| Amhara | 111 | 0.514 | |
-| Somali | 76 | 0.447 | |
-| Afar | 71 | 0.521 | |
-| Gambela | 34 | 0.588 | |
-| B. Gumuz | 18 | 0.444 | few spikes |
-| Addis Ababa | 11 | 0.273 | few spikes |
-| Dire Dawa | 6 | 0.167 | few spikes |
-| Harari | 3 | 0.667 | few spikes |
+| Region      | Real spikes | Recall |            |
+|-------------|-------------|--------|------------|
+| Tigray      | 210         | 0.667  |            |
+| Oromia      | 208         | 0.572  |            |
+| SNNPR       | 118         | 0.678  |            |
+| Amhara      | 111         | 0.514  |            |
+| Somali      | 76          | 0.447  |            |
+| Afar        | 71          | 0.521  |            |
+| Gambela     | 34          | 0.588  |            |
+| B. Gumuz    | 18          | 0.444  | few spikes |
+| Addis Ababa | 11          | 0.273  | few spikes |
+| Dire Dawa   | 6           | 0.167  | few spikes |
+| Harari      | 3           | 0.667  | few spikes |
 
 Tigray and Oromia have the most real spikes. Among the regions with at least 20 real spikes, recall is highest in SNNPR (67.8%) and Tigray (66.7%) and lowest in Somali (44.7%). The four regions with fewer than 20 real spikes should not be over-read: with 3 or 6 spikes, one more or one fewer correct prediction changes the recall a lot. The 20-spike line is a rule of thumb, not a statistical test.
 
@@ -251,7 +251,7 @@ Tigray and Oromia have the most real spikes. Among the regions with at least 20 
 ## 4.15 Files produced
 
 | File | Content | Created by |
-|---|---|---|
+|------|---------|------------|
 | `outputs/model_results.csv` | Scores of the tree and the baselines (table in 4.11) | Notebook 06 |
 | `outputs/results_by_crop.csv`, `outputs/results_by_region.csv` | Real spikes, recall and F1 by crop and by region | Notebook 06 |
 | `outputs/tables/results_by_commodity.csv`, `outputs/tables/results_by_region.csv` | The same tables with the number of test rows (4.13) | Notebook 07 |
