@@ -44,3 +44,4 @@ All dates are in December 2026.
 | 26 | Dagim | Report section 03: EDA and data preparation |
 | 26 | Abdulhakim | Report sections 05 and 06, and small corrections to sections 01, 02 and the references |
 | 29 | Abdulhakim | Reduced the overfitting of the Random Forest, checked the class imbalance, and reorganised the Decision Tree notebooks so that each one does a single stage |
+| 29 | Abdulhakim | Added the full project documentation (PDF) and linked it in the README |

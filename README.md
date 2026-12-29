@@ -5,7 +5,8 @@ This project predicts, one month ahead, whether the price of a staple crop in an
 On unseen data from 2024 to 2026, the Random Forest gave the best results. It catches 65.0% of price spikes, compared with 57.9% for the Decision Tree and 57.3% for logistic regression. We keep the Decision Tree as our main model because every warning it gives can be explained. Even for the Random Forest, only 7.9% of warnings are followed by a spike, so the project is a first screening tool and not a precise forecast.
 
 **Course:** Knowledge Discovery and Data Mining (KDDM), BITS College  
-**Team:** Abdulhakim Fedlu (Lead), Fitsum Birhanu, Fikir Samuel, Dagim Bireda, Jabez Shiferaw
+**Team:** Abdulhakim Fedlu (Lead), Fitsum Birhanu, Fikir Samuel, Dagim Bireda, Jabez Shiferaw  
+**Full documentation:** [KDDM Full Documentation.pdf](KDDM%20Full%20Documentation.pdf)
 
 ## Contents
 
@@ -17,7 +18,7 @@ On unseen data from 2024 to 2026, the Random Forest gave the best results. It ca
 - [Results](#results)
 - [Limitations](#limitations)
 - [Future Work](#future-work)
-- [Report and Contributing](#report-and-contributing)
+- [Documentation and Contributing](#documentation-and-contributing)
 
 ## Background
 
@@ -75,9 +76,10 @@ The final notebook runs the whole Decision Tree part from the raw data. To go th
 ├── notebook_regression/     # Second algorithm: regression
 ├── notebook_random_forest/  # Third algorithm: Random Forest
 ├── outputs/                 # Figures, result tables and the trained Decision Tree
-├── report/                  # Written report
+├── report/                  # Report sections in Markdown
 ├── .python-version          # Python version used by uv (3.12)
 ├── CONTRIBUTING.md          # Git workflow for the team
+├── KDDM Full Documentation.pdf  # Full project documentation
 ├── pyproject.toml           # Project details and dependencies
 ├── requirements.txt         # Dependencies for pip
 └── uv.lock                  # Exact dependency versions for uv
@@ -215,8 +217,10 @@ The Decision Tree and baseline scores are in [model_results.csv](outputs/model_r
 - Test warnings two to three months ahead.
 - Build an SMS warning service and a simple dashboard, and test them with real users.
 
-## Report and Contributing
+## Documentation and Contributing
 
-The written report is in [report/](report/), starting with the [abstract](report/01_abstract.md). Sources are listed in [references.md](report/references.md).
+The full project documentation is in [KDDM Full Documentation.pdf](KDDM%20Full%20Documentation.pdf). It covers the whole project in one file: the problem, the data, the use cases, the three algorithms, the results, the limitations and the next steps.
+
+The report sections are also in [report/](report/) as separate Markdown files, starting with the [abstract](report/01_abstract.md). Sources are listed in [references.md](report/references.md).
 
 Team members should follow the Git workflow in [CONTRIBUTING.md](CONTRIBUTING.md). To add a dependency, run `uv add <package>`, add the package to `requirements.txt` as well, and commit both files together with `uv.lock`.
