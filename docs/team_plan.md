@@ -20,8 +20,8 @@ This file shows who did what and when. Dates are taken from the Git history.
 | Fikir Samuel            | Report     | 01 Abstract, 02 Introduction and literature review, References |
 | Dagim Bireda            | Notebooks  | 04 Exploratory data analysis                                   |
 | Dagim Bireda            | Report     | 03 EDA and data preparation                                    |
-| Jabez Shiferaw          | Notebooks  | 05 Features, target and train/test split; updates to 02 and 04 |
-| Jabez Shiferaw          | Data       | Processed datasets (cleaned data, features, train and test)    |
+| Jabez Shiferaw          | Notebooks  | 05 Feature engineering; updates to 02 and 04 |
+| Jabez Shiferaw          | Data       | Processed datasets (cleaned data, train and test)    |
 
 ## Timeline
 
@@ -43,3 +43,4 @@ All dates are in December 2026.
 | 26 | Fikir | Report sections 01 and 02, and the references |
 | 26 | Dagim | Report section 03: EDA and data preparation |
 | 26 | Abdulhakim | Report sections 05 and 06, and small corrections to sections 01, 02 and the references |
+| 29 | Abdulhakim | Reduced the overfitting of the Random Forest, checked the class imbalance, and reorganised the Decision Tree notebooks so that each one does a single stage |

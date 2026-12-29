@@ -9,17 +9,17 @@ The project is split into small notebooks, one per stage, and one combined noteb
 | Notebook | Owner | What it does | What it saves |
 |----------|-------|--------------|---------------|
 | `01_data_selection` | Abdulhakim | Loads the World Bank RTFP file and keeps the columns we need | `data/processed/01_rtfp_selected.csv` |
-| `02_preprocessing` | Fitsum | Cleans the data, reshapes it to long format, removes price series with impossible jumps | `data/processed/02_rtfp_long_clean.csv` |
+| `02_preprocessing` | Fitsum | Cleans the data, reshapes it to long format, removes price series with impossible jumps | `data/processed/02_rtfp_long_clean.csv`; figure `01_wheat_unit_problem.png` |
 | `03_wfp_integration_validation` | Fikir | Prepares the WFP data and compares it with the World Bank prices | Figure `02_rtfp_vs_wfp.png` |
 | `04_eda` | Dagim | Price changes, national price index, regional volatility | Figures `03_national_price_index.png`, `04_region_volatility.png` |
-| `05_features_target_split` | Jabez | First, simpler version of the features, target and split (not used by the final model) | `data/processed/05_features_target.csv`, `05_train.csv`, `05_test.csv` |
-| `06_decision_tree_model` | Abdulhakim | Builds the final features and label, splits by time, trains and improves the tree, tests it | `outputs/model_results.csv`, `results_by_crop.csv`, `results_by_region.csv`; figures `06_confusion_matrix.png`, `06_decision_tree.png`, `06_feature_importance.png` |
-| `07_evaluation_interpretation` | Fitsum | Rebuilds the tree, draws the full tree, explains the results by crop and by region | Figure `07_decision_tree_full.png`; `outputs/tables/results_by_commodity.csv`, `results_by_region.csv` |
+| `05_feature_engineering` | Jabez | Creates the five features and the spike label, and splits the data by time | `data/processed/05_train.csv`, `05_test.csv` |
+| `06_decision_tree_model` | Abdulhakim | Trains the tree and chooses the warning cutoff | `outputs/decision_tree_model.joblib`; figure `06_decision_tree.png` |
+| `07_evaluation_interpretation` | Fitsum | Tests the tree on the unseen years, compares it with simple methods, draws the full tree, explains the results by crop and by region | `outputs/model_results.csv`; `outputs/tables/results_by_commodity.csv`, `results_by_region.csv`; figures `07_confusion_matrix.png`, `07_decision_tree_full.png`, `07_feature_importance.png` |
 | `decision_tree_final_notebook` | Abdulhakim | Joins notebooks 01 to 07 into one notebook that runs on its own from the raw files | – |
 | `regression_comparison` | Abdulhakim | Second algorithm: tests logistic and linear regression and compares them with the tree on the same data and split | Figure `regression_comparison.png` |
 | `random_forest_comparison` | Abdulhakim | Third algorithm: tests a Random Forest with more features and compares it with the tree on the same data and split | `outputs/random_forest_results.csv`, `random_forest_by_crop.csv`, `random_forest_feature_check.csv`; figures `random_forest_confusion_matrices.png`, `random_forest_feature_importance.png` |
 
-Notebooks 03, 04, 05 and 07 read the cleaned table saved by notebook 02. Notebook 06 does not depend on the other notebooks: it reads the raw RTFP file and repeats the cleaning with the same rules, so it also runs when the others are not finished. Notebook 05 is an earlier version. It uses three lagged features, a fixed 10% spike line and an 80/20 split by date. The final model uses the version in notebook 06, because each crop needs its own spike line (Section 4.5).
+Each notebook does one stage and passes its result to the next, so no step is repeated. Notebook 01 only selects the columns and notebook 02 only cleans them. Notebooks 03, 04 and 05 read the cleaned table of notebook 02. Notebook 06 trains the tree on the training file of notebook 05, and notebook 07 tests that tree on the test file. The notebooks must therefore be run in order. The combined notebook and the notebooks of the other two algorithms start from the raw file, so each of them also runs on its own.
 
 ## 4.2 Tools and team workflow
 
@@ -109,10 +109,10 @@ Data leakage means that information from the future or from the test set slips i
 | 4 | Rolling windows that mix markets or crops | The first three features are calculated inside each market-crop series. The regional average uses only prices of the same month |
 | 5 | The target visible in the features | The label is shifted: features describe month *t*, the label describes month *t+1* |
 | 6 | Validation data entering the model | WFP data is used for checking only |
-| 7 | Tuning on the test set | The tree settings were fixed in advance. The warning cutoff was chosen on 2021–2023 (Section 4.9) and not on the test years |
+| 7 | Tuning on the test set | The tree settings were fixed in advance, and the forest settings were chosen on the training years (Section 4.11). The warning cutoff was chosen on 2021–2023 (Section 4.9) and not on the test years |
 | 8 | A misleading metric | We report several metrics and compare with baselines, not accuracy alone |
 
-**An honest remark.** The tree settings were not tuned. But the final model was chosen after we compared several versions on the test years, so the reported recall of 57.9% may be slightly optimistic. The same is true for the Random Forest and its 68.7%.
+**An honest remark.** The tree settings were not tuned. But the final model was chosen after we compared several versions on the test years, so the reported recall of 57.9% may be slightly optimistic. The same is true for the Random Forest and its 65.0%.
 
 ## 4.8 The algorithms: Decision Tree, regression and Random Forest
 
@@ -148,11 +148,12 @@ A Decision Tree asks a chain of yes/no questions about the features, for example
 | Setting | Value | Why |
 |---|---|---|
 | `n_estimators` | 300 | The number of trees that vote |
-| `min_samples_leaf` | 50 | No tiny, unreliable rules |
+| `max_depth` | 6 | At most six questions in a row, which reduces overfitting (Section 4.11) |
+| `min_samples_leaf` | 100 | No tiny, unreliable rules |
 | `max_features` | `"sqrt"` | Each question looks at only a few features, so the trees differ from each other |
 | `class_weight` | `"balanced"` | Spikes are rare, so they get more attention |
 | `random_state` | 42 | The same result on every run |
-| Warning cutoff | 0.308 | Chosen in the same way as for the tree (Section 4.9) |
+| Warning cutoff | 0.358 | Chosen in the same way as for the tree (Section 4.9) |
 
 ## 4.9 The warning cutoff and how we improved the model
 
@@ -203,7 +204,7 @@ The ROC-AUC of the final tree is **0.577**. The first version had 0.559 and chan
 | **Actual: no spike** | 7,259 (correctly calm) | 6,995 (false alarms) |
 | **Actual: spike**    | 365 (missed spikes)    | 501 (caught spikes)  |
 
-![Confusion matrix of the Decision Tree on the test years](../outputs/figures/06_confusion_matrix.png)
+![Confusion matrix of the Decision Tree on the test years](../outputs/figures/07_confusion_matrix.png)
 
 *Figure 4.1. Confusion matrix of the final Decision Tree on the test years 2024–2026.*
 
@@ -233,21 +234,21 @@ The chart is saved as `outputs/figures/regression_comparison.png`.
 
 ### Third algorithm: did the Random Forest improve the results?
 
-We tested the Random Forest on the same 15,120 test rows. **It improved every measure**, but most of its warnings are still false alarms.
+We tested the Random Forest on the same 15,120 test rows. **It improved every overall measure**, but most of its warnings are still false alarms.
 
 | Method | Spikes caught (of 866) | Recall | False alarms | Precision | F1 | Accuracy | Months flagged | ROC-AUC |
 |---|---|---|---|---|---|---|---|---|
 | Decision Tree (5 features) | 501 | 0.579 | 6,995 | 0.067 | 0.120 | 0.513 | 49.6% | 0.577 |
-| **Random Forest (24 features)** | 595 | **0.687** | 6,742 | 0.081 | 0.145 | 0.536 | 48.5% | 0.644 |
+| **Random Forest (24 features)** | 563 | **0.650** | 6,527 | 0.079 | 0.142 | 0.548 | 46.9% | 0.623 |
 
 ![Confusion matrices of the Decision Tree and the Random Forest](../outputs/figures/random_forest_confusion_matrices.png)
 
 *Figure 4.2. Confusion matrices of the Decision Tree and the Random Forest on the test years 2024–2026.*
 
-- **It catches 94 more spikes with 253 fewer false alarms.** A month with a warning is about 1.42 times as likely to be followed by a spike as an average month. For the tree this is 1.17 times.
+- **It catches 62 more spikes with 468 fewer false alarms.** A month with a warning is about 1.39 times as likely to be followed by a spike as an average month. For the tree this is 1.17 times.
 - **Precision is still low.** About 92% of the warnings are false alarms.
-- **It helps most for wheat, maize and sorghum.** Recall rises to 0.796 for maize, 0.768 for sorghum and 0.745 for wheat. Teff stays the hardest crop (0.397, against 0.377 for the tree).
-- **National prices matter most.** The most important features are `national_change` (0.158), `target_month` (0.138) and `national_change_3m` (0.137). The chart is saved as `outputs/figures/random_forest_feature_importance.png`.
+- **It helps for sorghum, wheat and maize, but not for teff.** Recall rises to 0.796 for sorghum, 0.722 for maize and 0.670 for wheat. Teff stays the hardest crop, and here the forest catches fewer spikes than the tree (0.338 against 0.377).
+- **National prices matter most.** The most important features are `national_change` (0.196), `target_month` (0.160) and `national_change_3m` (0.155). The chart is saved as `outputs/figures/random_forest_feature_importance.png`.
 
 **Is it the algorithm or the new features?** The forest has more features than the tree, so two things changed at the same time. To separate them, we trained both algorithms with both sets of features. Each model got its own cutoff in the same way.
 
@@ -255,12 +256,48 @@ We tested the Random Forest on the same 15,120 test rows. **It improved every me
 |---|---|---|---|---|---|---|---|
 | Decision Tree | 5 | 501 | 6,995 | 0.579 | 0.067 | 49.6% | 0.577 |
 | Decision Tree | 24 | 485 | 5,668 | 0.560 | 0.079 | 40.7% | 0.608 |
-| Random Forest | 5 | 611 | 8,428 | 0.706 | 0.068 | 59.8% | 0.605 |
-| Random Forest | 24 | 595 | 6,742 | 0.687 | 0.081 | 48.5% | 0.644 |
+| Random Forest | 5 | 569 | 7,788 | 0.657 | 0.068 | 55.3% | 0.598 |
+| Random Forest | 24 | 563 | 6,527 | 0.650 | 0.079 | 46.9% | 0.623 |
 
-Both help by about the same amount. ROC-AUC rises by about 0.03 with the new algorithm alone or the new features alone, and by 0.067 with both. Recall alone would be misleading here: the forest with five features catches the most spikes, but only because it warns in 59.8% of months.
+Both help. ROC-AUC rises by 0.021 with the new algorithm alone, by 0.031 with the new features alone, and by 0.046 with both. Recall alone would be misleading here: the forest with five features catches the most spikes, but only because it warns in 55.3% of months.
 
-**Why the Decision Tree is still our main model.** The tree asks at most four questions, so we can show a user the reason for each warning. The forest combines 300 trees, so its warnings are much harder to explain. If only accuracy mattered, we would choose the Random Forest.
+**Why the Decision Tree is still our main model.** The tree asks at most four questions, so we can show a user the reason for each warning. The forest combines 300 trees, so its warnings are much harder to explain. If only the scores mattered, we would choose the Random Forest.
+
+### Class imbalance and overfitting
+
+**Class imbalance.** Only 10.0% of the training rows and 5.7% of the test rows are spikes. We handle this with balanced class weights, a lower warning cutoff (Section 4.9) and measures that do not hide the problem (Section 4.10). To check that class weights are a good choice, we compared four methods. We used the training years only: we trained on the earlier years and checked on the next three years, four times (2012–2014, 2015–2017, 2018–2020 and 2021–2023). The table shows the average ROC-AUC on the years the model did not see.
+
+| Method | Decision Tree | Random Forest |
+|---|---|---|
+| Nothing | 0.592 | 0.690 |
+| **Balanced class weights (used)** | 0.633 | 0.703 |
+| Fewer calm rows | 0.632 | 0.687 |
+| Repeat spike rows | 0.633 | 0.707 |
+
+Balanced class weights are better than doing nothing. Repeating spike rows gives almost the same result, so we kept the simpler method. We did not change the test years, because they must keep the real share of spikes.
+
+**Overfitting.** A model overfits when it memorises the training years and does worse on new years. Our first Random Forest had no depth limit and showed the biggest gap. We compared four sizes of forest with the same four checks:
+
+| `max_depth` | `min_samples_leaf` | ROC-AUC, years studied | ROC-AUC, years not seen | Gap |
+|---|---|---|---|---|
+| 4 | 100 | 0.871 | 0.684 | 0.187 |
+| **6** | **100** | 0.901 | 0.703 | 0.197 |
+| 8 | 50 | 0.928 | 0.710 | 0.218 |
+| No limit (first version) | 50 | 0.955 | 0.712 | 0.243 |
+
+We took the simplest forest whose score on unseen years is within one standard error (0.025) of the best one. The same check on the Decision Tree gave 0.633 for depth 4 and at most 0.652 for deeper trees. This difference is within the standard error, so we kept depth 4, which is easier to read.
+
+The final models on the training and test years:
+
+| Model | ROC-AUC, training years | ROC-AUC, test years | Gap |
+|---|---|---|---|
+| Decision Tree | 0.781 | 0.577 | 0.204 |
+| First Random Forest (no depth limit) | 0.944 | 0.644 | 0.300 |
+| **Final Random Forest** (`max_depth` 6) | 0.855 | 0.623 | 0.232 |
+
+- **The overfitting is smaller, but not gone.** The gap of the forest fell from 0.300 to 0.232.
+- **It has a price.** The first forest caught more spikes on the test years (68.7% against 65.0%). We still use the simpler one, because choosing settings by their test score would make the results look better than they are.
+- **Part of the gap is probably not overfitting.** Even the small Decision Tree drops on the test years. Prices were calmer in 2024–2026, so what the models learned from earlier years fits less well.
 
 ## 4.12 What the tree learned
 
@@ -282,7 +319,7 @@ The full tree has depth 4 and 16 leaves. At the 0.30 cutoff, 13 of the 16 leaves
 | `pct_change` (latest monthly change)                      | 0.068      |
 | `avg_change_3m` (3-month average change)                  | 0.000      |
 
-![Feature importance of the Decision Tree](../outputs/figures/06_feature_importance.png)
+![Feature importance of the Decision Tree](../outputs/figures/07_feature_importance.png)
 
 *Figure 4.4. Feature importance of the final tree.*
 
@@ -325,22 +362,22 @@ Tigray and Oromia have the most real spikes. Among the regions with at least 20 
 >
 > **The gain is modest.** The tree ranks months only a little better than chance (ROC-AUC 0.577). Most of the higher recall comes from accepting more warnings, not from a better model.
 >
-> **Other algorithms helped only partly.** Regression did not improve the results. The Random Forest did (68.7% recall, ROC-AUC 0.644), partly because of the algorithm and partly because of the new features. But even its warnings are false alarms 92% of the time. This suggests that past prices alone give only a weak signal.
+> **Other algorithms helped only partly.** Regression did not improve the results. The Random Forest did (65.0% recall, ROC-AUC 0.623), partly because of the algorithm and partly because of the new features. But even its warnings are false alarms 92% of the time. This suggests that past prices alone give only a weak signal.
 >
 > **Read the numbers with care.** The test years have fewer spikes than the training years and only 866 spikes in total, and the final version was chosen after we looked at test results for several versions. The recall may be slightly optimistic.
 >
-> **Teff is a weak spot** (37.7% recall with the tree and 39.7% with the Random Forest), and results for regions with fewer than 20 real spikes are not reliable.
+> **Teff is a weak spot** (37.7% recall with the tree and 33.8% with the Random Forest), and results for regions with fewer than 20 real spikes are not reliable.
 
 ## 4.15 Files produced
 
 | File | Content | Created by |
 |------|---------|------------|
-| `outputs/model_results.csv` | Scores of the tree and the baselines (table in 4.11) | Notebook 06 |
-| `outputs/results_by_crop.csv`, `outputs/results_by_region.csv` | Real spikes, recall and F1 by crop and by region | Notebook 06 |
-| `outputs/tables/results_by_commodity.csv`, `outputs/tables/results_by_region.csv` | The same tables with the number of test rows (4.13) | Notebook 07 |
-| `outputs/figures/06_confusion_matrix.png`, `06_decision_tree.png`, `06_feature_importance.png` | Figures 4.1, 4.3 and 4.4 | Notebook 06 |
-| `outputs/figures/07_decision_tree_full.png` | The full tree | Notebook 07 |
+| `outputs/model_results.csv` | Scores of the tree and the baselines (table in 4.11) | Notebook 07 |
+| `outputs/tables/results_by_commodity.csv`, `outputs/tables/results_by_region.csv` | Results of the tree by crop and by region (4.13) | Notebook 07 |
+| `outputs/decision_tree_model.joblib`, `outputs/figures/06_decision_tree.png` | The trained tree with its cutoff, and Figure 4.3 | Notebook 06 |
+| `outputs/figures/07_confusion_matrix.png`, `07_feature_importance.png`, `07_decision_tree_full.png` | Figures 4.1 and 4.4, and the full tree | Notebook 07 |
 | `outputs/figures/regression_comparison.png` | Decision Tree and regression compared (4.11) | Notebook `regression_comparison` |
 | `outputs/random_forest_results.csv`, `outputs/random_forest_by_crop.csv` | Scores of the Random Forest and the tree, in total and by crop (4.11) | Notebook `random_forest_comparison` |
 | `outputs/random_forest_feature_check.csv` | Both algorithms with 5 and 24 features (4.11) | Notebook `random_forest_comparison` |
+| `outputs/class_imbalance_check.csv`, `outputs/random_forest_settings_check.csv`, `outputs/overfitting_check.csv` | Checks of class imbalance and overfitting (4.11) | Notebook `random_forest_comparison` |
 | `outputs/figures/random_forest_confusion_matrices.png`, `random_forest_feature_importance.png` | Figure 4.2 and the importance chart of the forest | Notebook `random_forest_comparison` |

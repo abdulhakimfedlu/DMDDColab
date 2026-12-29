@@ -10,7 +10,9 @@ For example, suppose maize in a town has been stable for a year, so the model sa
 
 ## 6.2 Other limitations
 
-- **Possible optimism.** We compared several versions on the test years before choosing the final one, so the recall of 57.9% may be slightly high. The same is true for the 68.7% of the Random Forest. All comparisons between algorithms use the same test years.
+- **Possible optimism.** We compared several versions on the test years before choosing the final one, so the recall of 57.9% may be slightly high. The same is true for the 65.0% of the Random Forest. All comparisons between algorithms use the same test years.
+- **Some overfitting remains.** All models score better on the training years than on the test years. We made the gap of the Random Forest smaller, but did not remove it. Part of the gap is probably because prices behaved differently after 2023.
+- **Spikes are rare.** Balanced class weights help the models to notice spikes, but most warnings are still false alarms.
 - **The best model is hard to explain.** The Random Forest caught the most spikes, but it combines 300 trees, so we cannot show a simple reason for each warning.
 - **Other causes are missing.** Policy decisions, exchange rates, fuel shortages and weather are not in the data.
 - **Estimated prices.** Part of the World Bank data is estimated, and prices are not adjusted for inflation.
