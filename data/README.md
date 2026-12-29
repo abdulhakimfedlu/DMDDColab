@@ -18,6 +18,10 @@ This is the list of WFP markets with their region, zone and coordinates. I use i
 
 `processed/` holds the files that each notebook saves for the next one. They are made by running the notebooks in order (01 to 07), so I do not edit them by hand.
 
+- `01_rtfp_selected.csv`: the selected columns (notebook 01)
+- `02_rtfp_long_clean.csv`: the cleaned prices, one row per market, crop and month (notebook 02)
+- `05_train.csv` and `05_test.csv`: the features and the spike label for the training and test years (notebook 05)
+
 ## Note
 
 The file names must stay exactly as they are, because the notebooks load them by name. If a file is missing or has a different name, the notebooks will stop with a FileNotFoundError.

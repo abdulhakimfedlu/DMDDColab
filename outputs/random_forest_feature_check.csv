@@ -1,5 +1,5 @@
 algorithm,features,caught,false alarms,recall,precision,flagged,roc_auc
 Decision Tree,5,501,6995,0.579,0.067,0.496,0.577
 Decision Tree,24,485,5668,0.56,0.079,0.407,0.608
-Random Forest,5,611,8428,0.706,0.068,0.598,0.605
-Random Forest,24,595,6742,0.687,0.081,0.485,0.644
+Random Forest,5,569,7788,0.657,0.068,0.553,0.598
+Random Forest,24,563,6527,0.65,0.079,0.469,0.623

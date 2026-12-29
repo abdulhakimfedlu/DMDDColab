@@ -2,7 +2,7 @@
 
 This project predicts, one month ahead, whether the price of a staple crop in an Ethiopian market will spike. We used three algorithms: a Decision Tree first, and then regression and a Random Forest to check if the results improve. The project covers maize, teff, wheat and sorghum in 129 markets, using monthly prices from January 2007 to November 2026.
 
-On unseen data from 2024 to 2026, the Random Forest gave the best results. It catches 68.7% of price spikes, compared with 57.9% for the Decision Tree and 57.3% for logistic regression. We keep the Decision Tree as our main model because every warning it gives can be explained. Even for the Random Forest, only 8.1% of warnings are followed by a spike, so the project is a first screening tool and not a precise forecast.
+On unseen data from 2024 to 2026, the Random Forest gave the best results. It catches 65.0% of price spikes, compared with 57.9% for the Decision Tree and 57.3% for logistic regression. We keep the Decision Tree as our main model because every warning it gives can be explained. Even for the Random Forest, only 7.9% of warnings are followed by a spike, so the project is a first screening tool and not a precise forecast.
 
 **Course:** Knowledge Discovery and Data Mining (KDDM), BITS College  
 **Team:** Abdulhakim Fedlu (Lead), Fitsum Birhanu, Fikir Samuel, Dagim Bireda, Jabez Shiferaw
@@ -64,7 +64,7 @@ uv run jupyter lab             # with pip: jupyter lab
 
 Open `notebook_decision_tree/decision_tree_final_notebook.ipynb` and run all cells. You can also open it in VS Code and select the `.venv` kernel.
 
-The final notebook runs the whole Decision Tree part from the raw data. To go through it stage by stage, run notebooks 01 to 07 in order, because some of them use files saved by earlier ones. For the second algorithm, open `notebook_regression/regression_comparison.ipynb`. For the third, open `notebook_random_forest/random_forest_comparison.ipynb`. Both also run on their own from the raw data. The Random Forest notebook takes one to two minutes.
+The final notebook runs the whole Decision Tree part from the raw data. To go through it stage by stage, run notebooks 01 to 07 in order. Each one does a single stage and saves a file for the next, so no step is repeated. For the second algorithm, open `notebook_regression/regression_comparison.ipynb`. For the third, open `notebook_random_forest/random_forest_comparison.ipynb`. Both also run on their own from the raw data. The Random Forest notebook takes about two minutes.
 
 ## Repository Structure
 
@@ -74,7 +74,7 @@ The final notebook runs the whole Decision Tree part from the raw data. To go th
 ├── notebook_decision_tree/  # First algorithm: Decision Tree
 ├── notebook_regression/     # Second algorithm: regression
 ├── notebook_random_forest/  # Third algorithm: Random Forest
-├── outputs/                 # Figures and result tables
+├── outputs/                 # Figures, result tables and the trained Decision Tree
 ├── report/                  # Written report
 ├── .python-version          # Python version used by uv (3.12)
 ├── CONTRIBUTING.md          # Git workflow for the team
@@ -87,14 +87,14 @@ The final notebook runs the whole Decision Tree part from the raw data. To go th
 |----------|---------|--------|
 | [decision_tree_final_notebook](notebook_decision_tree/decision_tree_final_notebook.ipynb) | Complete Decision Tree project in one notebook | Abdulhakim |
 | [01_data_selection](notebook_decision_tree/01_data_selection.ipynb) | Loads the data and selects the required columns | Abdulhakim |
-| [02_preprocessing](notebook_decision_tree/02_preprocessing.ipynb) | Cleans the data and removes faulty price series | Fitsum |
+| [02_preprocessing](notebook_decision_tree/02_preprocessing.ipynb) | Cleans and reshapes the data and removes faulty price series | Fitsum |
 | [03_wfp_integration_validation](notebook_decision_tree/03_wfp_integration_validation.ipynb) | Compares World Bank prices with WFP prices | Fikir |
 | [04_eda](notebook_decision_tree/04_eda.ipynb) | Explores price changes, trends and regional volatility | Dagim |
-| [05_features_target_split](notebook_decision_tree/05_features_target_split.ipynb) | First version of the features, target and split, later refined in notebook 06 | Jabez |
-| [06_decision_tree_model](notebook_decision_tree/06_decision_tree_model.ipynb) | Trains, improves and tests the Decision Tree | Abdulhakim |
-| [07_evaluation_interpretation](notebook_decision_tree/07_evaluation_interpretation.ipynb) | Interprets the model and its results by crop and region | Fitsum |
+| [05_feature_engineering](notebook_decision_tree/05_feature_engineering.ipynb) | Creates the five features and the spike label, and splits the data by time | Jabez |
+| [06_decision_tree_model](notebook_decision_tree/06_decision_tree_model.ipynb) | Trains the Decision Tree and chooses the warning cutoff | Abdulhakim |
+| [07_evaluation_interpretation](notebook_decision_tree/07_evaluation_interpretation.ipynb) | Tests the tree on unseen years, compares it with simple methods and explains the results by crop and region | Fitsum |
 | [regression_comparison](notebook_regression/regression_comparison.ipynb) | Tests logistic and linear regression and compares them with the Decision Tree | Abdulhakim |
-| [random_forest_comparison](notebook_random_forest/random_forest_comparison.ipynb) | Tests a Random Forest with more features and compares it with the Decision Tree | Abdulhakim |
+| [random_forest_comparison](notebook_random_forest/random_forest_comparison.ipynb) | Tests a Random Forest with more features, checks class imbalance and overfitting, and compares it with the Decision Tree | Abdulhakim |
 
 ## Data Sources
 
@@ -134,9 +134,11 @@ The Decision Tree and regression use these five features. The Random Forest also
 
 - **First algorithm:** a Decision Tree with a maximum depth of 4, at least 100 samples per leaf and balanced class weights. We chose it because its rules can be read and explained.
 - **Second algorithm:** regression. Logistic regression (balanced class weights) predicts whether a spike will follow. Linear regression predicts the size of the price change, and it warns when that is above the spike threshold of the crop.
-- **Third algorithm:** a Random Forest of 300 trees that vote together, with at least 50 samples per leaf and balanced class weights.
+- **Third algorithm:** a Random Forest of 300 trees that vote together, with a maximum depth of 6, at least 100 samples per leaf and balanced class weights.
+- **Class imbalance:** only 10% of training rows are spikes, so we use balanced class weights and a lower warning cutoff, and we do not rely on accuracy.
+- **Overfitting:** we limit the depth and leaf size of the tree and the forest. The forest settings were chosen on the training years only.
 - **Leakage control:** the test period is always later than the training period, and the spike thresholds were calculated from the training years only.
-- **Warning cutoff:** the Decision Tree warns when its spike score is about 0.30 or higher, instead of the usual 0.50. We selected this value on 2021-2023 data as the highest cutoff that caught at least 90% of spikes, because a missed spike is more costly than a false alarm. The cutoffs of logistic regression (0.39) and the Random Forest (0.31) were selected in the same way.
+- **Warning cutoff:** the Decision Tree warns when its spike score is about 0.30 or higher, instead of the usual 0.50. We selected this value on 2021-2023 data as the highest cutoff that caught at least 90% of spikes, because a missed spike is more costly than a false alarm. The cutoffs of logistic regression (0.39) and the Random Forest (0.36) were selected in the same way.
 
 ## Results
 
@@ -170,19 +172,32 @@ We used regression to check if a different algorithm improves the results. It di
 
 ### Third algorithm: Random Forest
 
-We used a Random Forest to check if a stronger model improves the results. It did, on every measure.
+We used a Random Forest to check if a stronger model improves the results. It did on every overall measure, but not for teff.
 
 | Algorithm | Spikes caught (of 866) | Recall | Precision | False alarms | Rows flagged | ROC-AUC |
 |-----------|------------------------|--------|-----------|--------------|--------------|---------|
 | Decision Tree (5 features) | 501 | 57.9% | 6.7% | 6,995 | 49.6% | 0.577 |
-| **Random Forest** (24 features) | 595 | **68.7%** | 8.1% | 6,742 | 48.5% | 0.644 |
+| **Random Forest** (24 features) | 563 | **65.0%** | 7.9% | 6,527 | 46.9% | 0.623 |
 
-- **Source of the improvement:** both the algorithm and the new features help. With the same five features, the Random Forest reaches a ROC-AUC of 0.605. With all 24 features, the Decision Tree reaches 0.608.
+- **Source of the improvement:** both the algorithm and the new features help. With the same five features, the Random Forest reaches a ROC-AUC of 0.598. With all 24 features, the Decision Tree reaches 0.608.
 - **Main predictors:** the national price change of the crop and the calendar month.
-- **By crop:** recall rises to 80% for maize, 77% for sorghum and 74% for wheat, but only to 40% for teff.
+- **By crop:** recall rises to 80% for sorghum, 72% for maize and 67% for wheat, but for teff it falls from 38% to 34%.
 - **Our choice:** the Random Forest is the most accurate, but we keep the Decision Tree as the main model. It asks at most four questions, so each warning can be explained, while the forest combines 300 trees.
 
-The Decision Tree and baseline scores are in [model_results.csv](outputs/model_results.csv), the Random Forest scores are in [random_forest_results.csv](outputs/random_forest_results.csv), the Decision Tree results by crop and region are in [outputs/tables/](outputs/tables/), and all charts are in [outputs/figures/](outputs/figures/).
+### Class imbalance and overfitting
+
+- **Class imbalance:** we compared four methods on training years the models had not seen. Balanced class weights raised the ROC-AUC of the Decision Tree from 0.592 to 0.633, and that of the Random Forest from 0.690 to 0.703. Removing calm rows or repeating spike rows was not clearly better, so we kept the class weights.
+- **Overfitting:** our first Random Forest had no depth limit and memorised too much. The simpler one has a smaller gap between training and test scores.
+
+| Model | ROC-AUC, training years | ROC-AUC, test years | Gap |
+|-------|-------------------------|---------------------|-----|
+| Decision Tree | 0.781 | 0.577 | 0.204 |
+| First Random Forest (no depth limit) | 0.944 | 0.644 | 0.300 |
+| **Final Random Forest** (maximum depth 6) | 0.855 | 0.623 | 0.232 |
+
+The overfitting is smaller but not gone, and it has a price: the first forest caught more test spikes (68.7% against 65.0%). We kept the simpler one because we do not choose settings on the test years. Part of the gap is probably not overfitting, because prices behaved differently after 2023.
+
+The Decision Tree and baseline scores are in [model_results.csv](outputs/model_results.csv), the Random Forest scores are in [random_forest_results.csv](outputs/random_forest_results.csv), the checks above are in [class_imbalance_check.csv](outputs/class_imbalance_check.csv) and [overfitting_check.csv](outputs/overfitting_check.csv), the Decision Tree results by crop and region are in [outputs/tables/](outputs/tables/), and all charts are in [outputs/figures/](outputs/figures/).
 
 ## Limitations
 

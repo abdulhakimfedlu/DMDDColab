@@ -1,0 +1,4 @@
+model,train,test,gap
+Decision Tree,0.781,0.577,0.204
+First Random Forest (no depth limit),0.944,0.644,0.3
+Final Random Forest (max_depth=6),0.855,0.623,0.232

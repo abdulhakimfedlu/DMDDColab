@@ -1,0 +1,5 @@
+method,Decision Tree,Random Forest
+nothing,0.592,0.69
+balanced class weights,0.633,0.703
+fewer calm rows,0.632,0.687
+repeat spike rows,0.633,0.707
