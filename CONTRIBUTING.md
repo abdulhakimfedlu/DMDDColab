@@ -56,7 +56,7 @@ git status
 Add the files you want to save, then commit them:
 
 ```bash
-git add notebooks/04_eda.ipynb
+git add notebook_decision_tree/04_eda.ipynb
 git commit -m "Add regional volatility chart to notebook 04"
 ```
 

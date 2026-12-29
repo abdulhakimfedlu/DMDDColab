@@ -1,7 +1,7 @@
 [project]
 name = "ethiopian-food-price-spike-prediction"
 version = "1.0.0"
-description = "One-month-ahead prediction of staple crop price spikes in Ethiopian markets using a Decision Tree"
+description = "One-month-ahead prediction of staple crop price spikes in Ethiopian markets using a Decision Tree, regression and a Random Forest"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

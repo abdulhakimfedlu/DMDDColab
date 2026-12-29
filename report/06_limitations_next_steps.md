@@ -10,7 +10,8 @@ For example, suppose maize in a town has been stable for a year, so the model sa
 
 ## 6.2 Other limitations
 
-- **Possible optimism.** We compared several versions on the test years before choosing the final one, so the recall of 57.9% may be slightly high.
+- **Possible optimism.** We compared several versions on the test years before choosing the final one, so the recall of 57.9% may be slightly high. The same is true for the 68.7% of the Random Forest. All comparisons between algorithms use the same test years.
+- **The best model is hard to explain.** The Random Forest caught the most spikes, but it combines 300 trees, so we cannot show a simple reason for each warning.
 - **Other causes are missing.** Policy decisions, exchange rates, fuel shortages and weather are not in the data.
 - **Estimated prices.** Part of the World Bank data is estimated, and prices are not adjusted for inflation.
 - **Fewer wheat markets.** Only 45 of 129 remain after cleaning.
@@ -28,6 +29,6 @@ Third, we want to make the warnings better. The model still misses some price sp
 
 Fourth, we want to use more data. Prices also change because of rain, the exchange rate and general inflation. We plan to add this information so the model can see more than past prices. We also want to correct the units of the 84 wheat series we removed, so that we can use them again.
 
-Fifth, we want to try other models. We used one Decision Tree because it is easy to understand. Next, we plan to compare it with stronger models, such as random forest and gradient boosting, to see if they catch more spikes. We also want to test whether the system can warn people two or three months ahead, because one month is a short time to prepare.
+Fifth, we want to try more algorithms. We started with a Decision Tree because it is easy to understand, then tested regression, which did not improve the results, and then a Random Forest, which did. Next, we plan to test gradient boosting, and to look for a simple way to explain the warnings of the Random Forest, so that we could use it as the main model. We also want to test whether the system can warn people two or three months ahead, because one month is a short time to prepare.
 
 Finally, we want to test the system with real users, such as a school, a cooperative or a food security office. Their experience will show us what works and what we still need to fix. Our goal is to turn this class project into a tool that can help people in Ethiopia prepare before food prices rise.

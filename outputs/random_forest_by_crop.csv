@@ -1,0 +1,5 @@
+crop,real spikes,tree recall,forest recall,tree precision,forest precision
+maize,284,0.648,0.796,0.077,0.093
+teff_fao,204,0.377,0.397,0.038,0.055
+wheat,94,0.585,0.745,0.07,0.079
+sorghum,284,0.651,0.768,0.081,0.086
