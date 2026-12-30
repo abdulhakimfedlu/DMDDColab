@@ -132,6 +132,16 @@ The project follows the stages of the Knowledge Discovery in Databases (KDD) pro
 
 The Decision Tree and regression use these five features. The Random Forest also uses 15 new ones and a marker for each crop, 24 in total. The new features describe earlier price changes, how much a price usually jumps, recent highs and lows, the national price change, the price compared with the region, and the other crops in the same market.
 
+### Feature Engineering Details
+
+- Each feature is created separately for a market and crop, so one market's price history does not mix with another.
+- `pct_change` compares the current price with the previous month. `avg_change_3m` summarizes the three previous monthly changes.
+- `price_vs_12m_avg` shows whether the current price is above or below its rolling 12-month average.
+- `region_avg_change` combines current monthly price changes for the same crop across markets in the same region.
+- `target_month` stores the month of the next price observation, allowing the model to recognize seasonal patterns.
+- The feature calculations use rolling windows and information available through the current month. The target and its result are not used in a feature.
+- The training spike thresholds and the final feature table are created in [05_feature_engineering.ipynb](notebook_decision_tree/05_feature_engineering.ipynb).
+
 ### Model Design
 
 - **First algorithm:** a Decision Tree with a maximum depth of 4, at least 100 samples per leaf and balanced class weights. We chose it because its rules can be read and explained.
