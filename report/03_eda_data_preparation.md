@@ -26,6 +26,8 @@ During quality inspection, we calculated the month-to-month price ratio for ever
 * **Action:** Removed all 84 corrupted wheat series to prevent false spike signals from distorting the EDA and Decision Tree model.
 * **Result:** **103,248 clean rows** remained, covering **129 markets** each for maize, sorghum, and teff, and **45 clean markets** for wheat.
 
+**Note on Completeness:** The RTFP dataset reports zero missing values because the World Bank statistically imputes gaps in hard-to-reach markets using historical trends and WFP/FAO inputs. Removing the 84 corrupted wheat series (20,076 rows) ensures our analysis reflects genuine price movements across the remaining 432 clean market-commodity series.
+
 ---
 
 ## 3.3 External Data Integration and Validation
@@ -47,11 +49,15 @@ This produced **8,944 matched market-month observations** with strong agreement 
 
 Correlations between **0.86 and 0.99** confirm that the World Bank RTFP dataset is reliable for modeling.
 
+The 15.1% median gap for **teff** is expected because WFP retail records were filtered to white teff, whereas the RTFP `teff_fao` series tracks mixed teff varieties, which typically trade at lower prices. Overall, correlations between 0.86 and 0.99 confirm strong consistency between both sources.
+
 ---
 
 ## 3.4 Exploratory Data Analysis (EDA)
 
 ### Monthly Price Changes and National Price Index
+
+Using the **median** monthly percentage change across markets rather than the mean prevents isolated outlier markets from distorting the national trend, while indexing to `Jan 2007 = 100` allows fair comparison across crops recorded in different raw units.
 
 We computed monthly percentage price changes (`pct_change`) for each market-commodity series:
 
@@ -67,6 +73,22 @@ We computed monthly percentage price changes (`pct_change`) for each market-comm
 
 ### Regional Price Volatility
 
+| Region | Maize (%) | Sorghum (%) | Teff (%) | Wheat (%) | Average (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Gambela** | 9.3 | 6.7 | 4.6 | 17.5 | **9.5** |
+| **B. Gumuz** | 7.7 | 6.9 | 4.2 | 14.7 | **8.4** |
+| **Afar** | 8.8 | 8.2 | 4.5 | 11.7 | **8.3** |
+| **Dire Dawa** | 11.1 | 9.2 | 4.6 | NaN | **8.3** |
+| **Tigray** | 9.9 | 8.2 | 4.5 | 10.3 | **8.2** |
+| **Somali** | 9.3 | 9.2 | 5.2 | NaN | **7.9** |
+| **Oromia** | 9.0 | 7.8 | 4.5 | 8.6 | **7.5** |
+| **SNNPR** | 9.9 | 8.2 | 4.7 | 6.6 | **7.4** |
+| **Harari** | 10.7 | 7.2 | 4.0 | NaN | **7.3** |
+| **Addis Ababa** | 8.7 | 6.7 | 5.0 | 6.2 | **6.6** |
+| **Amhara** | 8.0 | 6.6 | 4.4 | 7.0 | **6.5** |
+
+*Note: Dire Dawa, Somali, and Harari show `NaN` for wheat because all corrupted wheat series in those regions were removed during Step 6; their regional averages are computed across the remaining three crops.*
+
 We measured regional volatility as the standard deviation of monthly percentage price changes per region and commodity (see `outputs/figures/04_region_volatility.png`):
 
 * **Most Volatile Regions:** **Gambela (9.5%)**, **Benishangul Gumuz (8.4%)**, **Afar (8.3%)**, **Dire Dawa (8.3%)**, and **Tigray (8.2%)**. Remote and border regions experience higher instability due to transport costs, conflict, and weaker market integration.
@@ -75,6 +97,13 @@ We measured regional volatility as the standard deviation of monthly percentage 
 ---
 
 ## 3.5 Feature Engineering and Train-Test Preparation
+
+| Feature / Variable | Role | Purpose |
+| :--- | :--- | :--- |
+| `pct_change` | Input Feature | Captures immediate 1-month price momentum |
+| `avg_change_3m` | Input Feature | Captures 3-month rolling trend (strongest predictor) |
+| `price_vs_12m_avg` | Input Feature | Measures current price relative to its 12-month average |
+| `spike_next` | Target (`0`/`1`) | Flags whether next month's increase exceeds the training top-10% threshold |
 
 To prepare the cleaned dataset for the Decision Tree classifier, we engineered three momentum and relative-price features per market-commodity series:
 
@@ -88,3 +117,5 @@ Two more features, the regional average change and the calendar month, were adde
 
 * **Time-Based Split:** To prevent data leakage in time-series forecasting, we split strictly by time rather than randomly—training on **2008–2023 (82,944 rows)** and testing on **2024–2026 (15,120 rows)**.
 * **Spike Thresholds:** A price spike (`spike_next = 1`) is defined as a next-month price increase in the **top 10%** of the training period only: **13.25% (maize)**, **11.34% (wheat)**, **11.19% (sorghum)**, and **7.01% (teff)**. Spikes make up **10.0%** of the training set and **5.7%** of the more stable 2024–2026 test set.
+
+Dropping the initial 11-month rolling window and the final month without a next-month label removes **5,184 rows**, leaving **98,064 modeling rows** (**82,944** for training and **15,120** for testing). This prepared dataset feeds directly into the Decision Tree classifier evaluated in Section 4.
